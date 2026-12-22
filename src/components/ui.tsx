@@ -1,7 +1,9 @@
 import { Check, ChevronDown, ChevronRight, CircleExclamationPoint, Search, X } from 'lucide-react-native';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Animated,
+  Easing,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -14,16 +16,20 @@ import {
   Text,
   TextInput,
   View,
+  type DimensionValue,
   type StyleProp,
   type TextInputProps,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 import { ApiError } from '../lib/api';
+import { Illustration, type IllustrationName } from './illustrations';
 import { addDays, isIsoDate } from '../lib/dates';
 import { formatNaira, maskNaira, type Kobo } from '../lib/money';
-import { font, radius, space, useColors, type Colors } from '../lib/theme';
+import { haptic, useReducedMotion } from '../lib/motion';
+import { elevation, font, radius, space, useColors, useTheme, type Colors } from '../lib/theme';
 
 // ---------- Text ----------
 
@@ -173,20 +179,108 @@ export function Card({
   onPress?: () => void;
   padded?: boolean;
 }) {
-  const c = useColors();
-  const base: ViewStyle = {
+  const { colors: c, isDark } = useTheme();
+  // The shadow lives on the outer view and the rounded clip on the inner one: iOS drops a
+  // shadow on any view that clips its children. Padding and corner radius go to the inner view.
+  const { outer, inner } = splitCardStyle(style);
+  const r = (inner.borderRadius as number | undefined) ?? radius.lg;
+  const shell: ViewStyle = {
     backgroundColor: c.surface,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: r,
+    borderWidth: isDark ? StyleSheet.hairlineWidth : 0,
     borderColor: c.border,
-    padding: padded ? space.lg : 0,
-    overflow: 'hidden',
+    ...elevation(isDark),
   };
-  if (!onPress) return <View style={[base, style]}>{children}</View>;
+  const content = <View style={[{ borderRadius: r, overflow: 'hidden', padding: padded ? space.lg : 0 }, inner]}>{children}</View>;
+  if (!onPress) return <View style={[shell, outer]}>{content}</View>;
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [base, pressed && { opacity: 0.85 }, style]}>
+    <PressScale onPress={onPress} style={[shell, outer]}>
+      {content}
+    </PressScale>
+  );
+}
+
+const innerKeys = new Set([
+  'padding',
+  'paddingVertical',
+  'paddingHorizontal',
+  'paddingTop',
+  'paddingBottom',
+  'paddingLeft',
+  'paddingRight',
+  'paddingStart',
+  'paddingEnd',
+  'borderRadius',
+]);
+
+function splitCardStyle(style: StyleProp<ViewStyle>) {
+  const flat = (StyleSheet.flatten(style) ?? {}) as Record<string, unknown>;
+  const outer: Record<string, unknown> = {};
+  const inner: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(flat)) (innerKeys.has(k) ? inner : outer)[k] = v;
+  return { outer: outer as ViewStyle, inner: inner as ViewStyle };
+}
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/**
+ * A pressable that sinks slightly while held and springs back: the app's press feedback.
+ * With Reduce Motion on it dims instead. Optional haptic on press.
+ */
+export function PressScale({
+  children,
+  onPress,
+  style,
+  scaleTo = 0.97,
+  feedback = 'tap',
+  disabled,
+  accessibilityLabel,
+  accessibilityRole = 'button',
+  accessibilityState,
+  hitSlop,
+}: {
+  children: ReactNode;
+  onPress?: () => void;
+  style?: StyleProp<ViewStyle>;
+  scaleTo?: number;
+  feedback?: 'tap' | 'select' | 'none';
+  disabled?: boolean;
+  accessibilityLabel?: string;
+  accessibilityRole?: 'button' | 'tab' | 'link';
+  accessibilityState?: { disabled?: boolean; busy?: boolean; selected?: boolean };
+  hitSlop?: number;
+}) {
+  const reduced = useReducedMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+  const [opacity] = useState(() => new Animated.Value(1));
+  const to = (pressed: boolean) => {
+    if (reduced) {
+      opacity.setValue(pressed ? 0.8 : 1);
+      return;
+    }
+    Animated.spring(scale, { toValue: pressed ? scaleTo : 1, useNativeDriver: true, speed: 40, bounciness: pressed ? 0 : 6 }).start();
+  };
+  return (
+    <AnimatedPressable
+      onPress={
+        disabled || !onPress
+          ? undefined
+          : () => {
+              if (feedback !== 'none') haptic[feedback]();
+              onPress();
+            }
+      }
+      onPressIn={disabled ? undefined : () => to(true)}
+      onPressOut={() => to(false)}
+      disabled={disabled}
+      hitSlop={hitSlop}
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={accessibilityState}
+      style={[style, { transform: [{ scale }], opacity }]}
+    >
       {children}
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
@@ -270,24 +364,25 @@ export function Button({
   const p = palette[variant];
   const inactive = disabled || loading;
   return (
-    <Pressable
-      accessibilityRole="button"
+    <PressScale
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       onPress={inactive ? undefined : onPress}
-      style={({ pressed }) => [
+      disabled={inactive}
+      scaleTo={0.98}
+      style={[
         {
           backgroundColor: p.bg,
           borderColor: p.border ?? p.bg,
           borderWidth: p.border ? StyleSheet.hairlineWidth : 0,
-          borderRadius: radius.md,
-          minHeight: size === 'sm' ? 38 : 50,
+          borderRadius: radius.md + 2,
+          minHeight: size === 'sm' ? 38 : 52,
           paddingHorizontal: size === 'sm' ? space.md : space.lg,
           alignItems: 'center',
           justifyContent: 'center',
           flexDirection: 'row',
           gap: space.sm,
-          opacity: disabled ? 0.45 : pressed ? 0.85 : 1,
         },
+        disabled && { opacity: 0.45 },
         style,
       ]}
     >
@@ -295,7 +390,7 @@ export function Button({
       <Txt variant="label" weight="semibold" color={p.fg} style={{ fontSize: size === 'sm' ? 13.5 : 15 }}>
         {title}
       </Txt>
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -531,7 +626,10 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
   const c = useColors();
   return (
     <Pressable
-      onPress={onPress}
+      onPress={() => {
+        if (!selected) haptic.select();
+        onPress();
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!selected }}
       style={{
@@ -575,7 +673,10 @@ export function Segmented<T extends string>({
         return (
           <Pressable
             key={o.value}
-            onPress={() => onChange(o.value)}
+            onPress={() => {
+              if (!active) haptic.select();
+              onChange(o.value);
+            }}
             accessibilityRole="tab"
             accessibilityState={{ selected: active }}
             style={{
@@ -816,11 +917,24 @@ export function ListItem({
   );
 }
 
-export function IconBadge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'income' | 'expense' | 'accent' }) {
+export function IconBadge({
+  children,
+  tone = 'neutral',
+  background,
+  size = 38,
+}: {
+  children: ReactNode;
+  tone?: 'neutral' | 'income' | 'expense' | 'accent';
+  /** Overrides the tone, e.g. a category's soft color. */
+  background?: string;
+  size?: number;
+}) {
   const c = useColors();
-  const bg = { neutral: c.surfaceMuted, income: c.primarySoft, expense: c.dangerSoft, accent: c.accentSoft }[tone];
+  const bg = background ?? { neutral: c.surfaceMuted, income: c.incomeSoft, expense: c.dangerSoft, accent: c.accentSoft }[tone];
   return (
-    <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.35), backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}
+    >
       {children}
     </View>
   );
@@ -830,7 +944,7 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neut
   const c = useColors();
   const palette = {
     neutral: [c.surfaceMuted, c.textMuted],
-    success: [c.primarySoft, c.primary],
+    success: [c.incomeSoft, c.income],
     warning: [c.warningSoft, c.warning],
     danger: [c.dangerSoft, c.danger],
     accent: [c.accentSoft, c.text],
@@ -848,13 +962,120 @@ export function ProgressBar({ value, tone = 'primary', height = 6 }: { value: nu
   const c = useColors();
   const color = { primary: c.primary, warning: c.warning, danger: c.danger, accent: c.accent }[tone];
   const pct = Math.max(0, Math.min(1, value));
+  const fill = useGrow(pct);
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
       style={{ height, borderRadius: height, backgroundColor: c.surfaceMuted, overflow: 'hidden' }}
     >
-      <View style={{ width: `${pct * 100}%`, height: '100%', borderRadius: height, backgroundColor: color }} />
+      <Animated.View
+        style={{
+          width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+          height: '100%',
+          borderRadius: height,
+          backgroundColor: color,
+        }}
+      />
+    </View>
+  );
+}
+
+/** An animated value that eases from 0 (or its last value) to `to`; jumps there with Reduce Motion on. */
+export function useGrow(to: number, duration = 700) {
+  const reduced = useReducedMotion();
+  const [v] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduced) {
+      v.setValue(to);
+      return;
+    }
+    const anim = Animated.timing(v, { toValue: to, duration, easing: Easing.out(Easing.cubic), useNativeDriver: false });
+    anim.start();
+    return () => anim.stop();
+  }, [to, reduced, duration, v]);
+  return v;
+}
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+
+/** Progress as a ring, with its content (a percentage, an icon) in the middle. */
+export function ProgressRing({
+  value,
+  size = 56,
+  stroke = 6,
+  color,
+  children,
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  color?: string;
+  children?: ReactNode;
+}) {
+  const c = useColors();
+  const pct = Math.max(0, Math.min(1, value));
+  const r = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * r;
+  const fill = useGrow(pct);
+  return (
+    <View
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(pct * 100) }}
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Svg width={size} height={size} style={{ position: 'absolute', transform: [{ rotate: '-90deg' }] }}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={c.surfaceMuted} strokeWidth={stroke} fill="none" />
+        <AnimatedCircle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={color ?? c.accent}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={`${circumference} ${circumference}`}
+          strokeDashoffset={fill.interpolate({ inputRange: [0, 1], outputRange: [circumference, 0] })}
+        />
+      </Svg>
+      {children}
+    </View>
+  );
+}
+
+/** A placeholder block that gently pulses while content loads. */
+export function Skeleton({ width = '100%', height = 14, round = 7, style }: { width?: DimensionValue; height?: number; round?: number; style?: StyleProp<ViewStyle> }) {
+  const c = useColors();
+  const reduced = useReducedMotion();
+  const [pulse] = useState(() => new Animated.Value(0.55));
+  useEffect(() => {
+    if (reduced) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.55, duration: 700, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [reduced, pulse]);
+  return <Animated.View style={[{ width, height, borderRadius: round, backgroundColor: c.surfaceMuted, opacity: pulse }, style]} />;
+}
+
+/** Rows of placeholder list items, for lists that are loading. */
+export function SkeletonList({ rows = 5 }: { rows?: number }) {
+  return (
+    <View accessibilityLabel="Loading" accessibilityRole="progressbar">
+      {Array.from({ length: rows }, (_, i) => (
+        <Row key={i} gap={space.md} style={{ paddingVertical: space.md, paddingHorizontal: space.lg }}>
+          <Skeleton width={38} height={38} round={13} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <Skeleton width="60%" height={13} />
+            <Skeleton width="35%" height={11} />
+          </View>
+          <Skeleton width={64} height={13} />
+        </Row>
+      ))}
     </View>
   );
 }
@@ -869,10 +1090,31 @@ export function Loading({ label }: { label?: string }) {
   );
 }
 
-export function Empty({ title, body, action, onAction, icon }: { title: string; body?: string; action?: string; onAction?: () => void; icon?: ReactNode }) {
+export function Empty({
+  title,
+  body,
+  action,
+  onAction,
+  icon,
+  illustration,
+}: {
+  title: string;
+  body?: string;
+  action?: string;
+  onAction?: () => void;
+  icon?: ReactNode;
+  /** A drawing above the title; preferred over `icon`. */
+  illustration?: IllustrationName;
+}) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: space.xl, paddingHorizontal: space.lg, gap: space.sm }}>
-      {icon}
+      {illustration ? (
+        <View style={{ marginBottom: space.xs }}>
+          <Illustration name={illustration} width={168} />
+        </View>
+      ) : (
+        icon
+      )}
       <Txt variant="heading" align="center">
         {title}
       </Txt>

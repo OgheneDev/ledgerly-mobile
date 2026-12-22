@@ -7,9 +7,11 @@ import {
   Landmark,
   Smartphone,
   Wallet,
+  type LucideIcon,
 } from 'lucide-react-native';
 import type { AccountType, Frequency, ObligationKind, OccurrenceStatus, PaymentStatus, Transaction } from '../lib/types';
-import { useColors } from '../lib/theme';
+import { categoryColors, categoryStyle, type CategoryColor } from '../lib/category-style';
+import { useColors, useTheme } from '../lib/theme';
 import { IconBadge } from './ui';
 
 export const accountTypeLabel: Record<AccountType, string> = {
@@ -25,12 +27,22 @@ export const accountTypeOptions = (Object.keys(accountTypeLabel) as AccountType[
   label: accountTypeLabel[value],
 }));
 
-export function AccountIcon({ type, size = 18 }: { type: AccountType; size?: number }) {
+export const accountColor: Record<AccountType, CategoryColor> = {
+  bank: 'violet',
+  mobile_wallet: 'orange',
+  cash: 'green',
+  credit: 'coral',
+  other: 'sky',
+};
+
+/** An account type's icon in its colour. `plain` sits it on the card colour, for use on an already tinted surface. */
+export function AccountIcon({ type, size = 18, plain }: { type: AccountType; size?: number; plain?: boolean }) {
   const c = useColors();
+  const s = useSwatch(accountColor[type]);
   const Icon = { bank: Landmark, mobile_wallet: Smartphone, cash: Banknote, credit: CreditCard, other: Wallet }[type];
   return (
-    <IconBadge tone="neutral">
-      <Icon size={size} color={c.primary} />
+    <IconBadge background={plain ? c.surface : s.soft}>
+      <Icon size={size} color={s.fg} />
     </IconBadge>
   );
 }
@@ -42,8 +54,38 @@ export function direction(t: Pick<Transaction, 'kind'>): 'in' | 'out' | 'move' {
   return 'out';
 }
 
+/** A swatch's colors for the current theme. */
+export function useSwatch(color: CategoryColor) {
+  const { isDark } = useTheme();
+  const s = categoryColors[color];
+  return { base: s.base, ...(isDark ? s.dark : s.light) };
+}
+
+/** Any icon on a soft badge in one of the brand swatches. */
+export function SwatchIcon({ icon: Icon, color, size = 38 }: { icon: LucideIcon; color: CategoryColor; size?: number }) {
+  const s = useSwatch(color);
+  return (
+    <IconBadge background={s.soft} size={size}>
+      <Icon size={Math.round(size * 0.47)} color={s.fg} />
+    </IconBadge>
+  );
+}
+
+/** A category's icon in its color, chosen on the device from the category's name. */
+export function CategoryIcon({ name, size = 38 }: { name: string | null | undefined; size?: number }) {
+  const style = categoryStyle(name);
+  const s = useSwatch(style.color);
+  const Icon = style.icon;
+  return (
+    <IconBadge background={s.soft} size={size}>
+      <Icon size={Math.round(size * 0.47)} color={s.fg} />
+    </IconBadge>
+  );
+}
+
 export function TransactionIcon({ t }: { t: Pick<Transaction, 'kind'> }) {
   const c = useColors();
+  const sky = useSwatch('sky');
   const d = direction(t);
   if (d === 'in')
     return (
@@ -53,8 +95,8 @@ export function TransactionIcon({ t }: { t: Pick<Transaction, 'kind'> }) {
     );
   if (d === 'move')
     return (
-      <IconBadge tone="accent">
-        <ArrowLeftRight size={18} color={c.text} />
+      <IconBadge background={sky.soft}>
+        <ArrowLeftRight size={18} color={sky.fg} />
       </IconBadge>
     );
   return (

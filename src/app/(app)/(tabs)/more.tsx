@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { Bell, Briefcase, FileSpreadsheet, LogOut, Palette, PiggyBank, Repeat, Shield, Tags, Wallet } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { Bell, Briefcase, FileSpreadsheet, LogOut, Palette, PiggyBank, Repeat, Shield, Tags, Wallet, type LucideIcon } from 'lucide-react-native';
 import { Alert, View } from 'react-native';
+import { SwatchIcon } from '../../../components/labels';
 import { WorkspaceHeader } from '../../../components/workspace-header';
+import type { CategoryColor } from '../../../lib/category-style';
 import { Card, Divider, IconBadge, ListItem, Screen, SectionHeader, Txt } from '../../../components/ui';
 import { API_URL } from '../../../lib/api';
 import { useMe } from '../../../lib/queries';
@@ -15,8 +16,8 @@ export default function More() {
   const me = useMe();
   const { signOut } = useSession();
 
-  const item = (icon: ReactNode, title: string, subtitle: string | undefined, href: Parameters<typeof router.push>[0]) => (
-    <ListItem icon={<IconBadge>{icon}</IconBadge>} title={title} subtitle={subtitle} chevron onPress={() => router.push(href)} />
+  const item = (icon: LucideIcon, color: CategoryColor, title: string, subtitle: string | undefined, href: Parameters<typeof router.push>[0]) => (
+    <ListItem icon={<SwatchIcon icon={icon} color={color} />} title={title} subtitle={subtitle} chevron onPress={() => router.push(href)} />
   );
 
   return (
@@ -29,12 +30,12 @@ export default function More() {
               width: 48,
               height: 48,
               borderRadius: 24,
-              backgroundColor: c.primarySoft,
+              backgroundColor: c.accent,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Txt variant="heading" color={c.primary}>
+            <Txt variant="heading" color={c.onAccent}>
               {(me.data?.fullName ?? '?')
                 .split(' ')
                 .map((p) => p[0])
@@ -54,29 +55,29 @@ export default function More() {
 
       <SectionHeader title="This workspace" />
       <Card padded={false}>
-        {item(<Wallet size={18} color={c.primary} />, 'Accounts', 'Balances, history, archive', '/accounts')}
+        {item(Wallet, 'violet', 'Accounts', 'Balances, history, archive', '/accounts')}
         <Divider inset={66} />
-        {item(<Tags size={18} color={c.primary} />, 'Categories', 'Income and expense categories', '/categories')}
+        {item(Tags, 'pink', 'Categories', 'Income and expense categories', '/categories')}
         <Divider inset={66} />
-        {item(<Briefcase size={18} color={c.primary} />, 'Workspaces', 'Personal and business', '/workspaces')}
+        {item(Briefcase, 'teal', 'Workspaces', 'Personal and business', '/workspaces')}
       </Card>
 
       <SectionHeader title="Tools" />
       <Card padded={false}>
-        {item(<FileSpreadsheet size={18} color={c.primary} />, 'Import a bank statement', 'CSV import with duplicate checks', '/imports')}
+        {item(FileSpreadsheet, 'green', 'Import a bank statement', 'CSV import with duplicate checks', '/imports')}
         <Divider inset={66} />
-        {item(<Repeat size={18} color={c.primary} />, 'Recurring transactions', 'Salary, rent, subscriptions', '/recurring')}
+        {item(Repeat, 'sky', 'Recurring transactions', 'Salary, rent, subscriptions', '/recurring')}
         <Divider inset={66} />
-        {item(<PiggyBank size={18} color={c.primary} />, 'Income allocation', 'Divide each payment you receive', '/allocations')}
+        {item(PiggyBank, 'sun', 'Income allocation', 'Divide each payment you receive', '/allocations')}
       </Card>
 
       <SectionHeader title="Settings" />
       <Card padded={false}>
-        {item(<Palette size={18} color={c.primary} />, 'Profile & appearance', 'Name, theme, default workspace', '/settings/profile')}
+        {item(Palette, 'coral', 'Profile & appearance', 'Name, theme, default workspace', '/settings/profile')}
         <Divider inset={66} />
-        {item(<Bell size={18} color={c.primary} />, 'Notifications', 'Budget, bill and goal alerts', '/settings/notifications')}
+        {item(Bell, 'orange', 'Notifications', 'Budget, bill and goal alerts', '/settings/notifications')}
         <Divider inset={66} />
-        {item(<Shield size={18} color={c.primary} />, 'Security', 'Password and signed-in devices', '/settings/security')}
+        {item(Shield, 'teal', 'Security', 'Password and signed-in devices', '/settings/security')}
       </Card>
 
       <Card padded={false} style={{ marginTop: space.xl }}>

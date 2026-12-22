@@ -146,7 +146,7 @@ export default function GoalDetail() {
               </View>
             ))
           ) : (
-            <Empty title="No contributions yet" />
+            <Empty illustration="coins" title="No contributions yet" />
           )}
         </Card>
       </Stack>

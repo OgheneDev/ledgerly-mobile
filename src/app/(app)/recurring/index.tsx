@@ -85,7 +85,7 @@ export default function RecurringRules() {
           a rule to automatic to post them straight away.
         </Txt>
         <ErrorBanner error={write.error} />
-        <Card padded={false}>{active.length ? active.map(row) : <Empty title="No recurring transactions" />}</Card>
+        <Card padded={false}>{active.length ? active.map(row) : <Empty illustration="repeat" title="No recurring transactions" />}</Card>
         {ended.length ? (
           <>
             <Txt variant="caption" muted>

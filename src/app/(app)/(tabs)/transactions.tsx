@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Fab } from '../../../components/fab';
 import { TransactionRow } from '../../../components/transaction-row';
 import { WorkspaceHeader } from '../../../components/workspace-header';
-import { Chip, Divider, Empty, ErrorState, Field, Row, Txt } from '../../../components/ui';
+import { Chip, Divider, Empty, ErrorState, Field, Row, SkeletonList, Txt } from '../../../components/ui';
 import { useAccounts, useTransactions, type TransactionFilters } from '../../../lib/queries';
 import { radius, space, useColors } from '../../../lib/theme';
 import { useWorkspace, useWorkspaceId } from '../../../lib/workspace';
@@ -126,11 +126,11 @@ export default function Transactions() {
         )}
         ListEmptyComponent={
           query.isPending ? (
-            <ActivityIndicator color={c.primary} style={{ marginTop: space.xl }} />
+            <SkeletonList rows={8} />
           ) : query.isError ? (
             <ErrorState error={query.error} onRetry={() => query.refetch()} />
           ) : (
-            <Empty
+            <Empty illustration={filtered ? 'search' : 'receipt'}
               title={filtered ? 'No matches' : 'No transactions yet'}
               body={filtered ? 'Try a different search or filter.' : 'Income, expenses and transfers you record will show here.'}
               action={!filtered && canEdit ? 'Add transaction' : undefined}

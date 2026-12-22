@@ -29,7 +29,7 @@ export default function ForgotPassword() {
   return (
     <Screen>
       <Stack gap={space.lg}>
-        <AuthHeader title="Reset your password" subtitle="We'll email you a 6-digit code to set a new one." />
+        <AuthHeader illustration="mail" title="Reset your password" subtitle="We'll email you a 6-digit code to set a new one." />
         <ErrorBanner error={error} />
         <Field
           label="Email"

@@ -4,7 +4,7 @@ import { formatShortDate } from '../lib/dates';
 import { formatNaira } from '../lib/money';
 import type { Transaction } from '../lib/types';
 import { space, useColors } from '../lib/theme';
-import { direction, systemCodeLabel, TransactionIcon } from './labels';
+import { CategoryIcon, direction, systemCodeLabel, TransactionIcon } from './labels';
 import { Badge, ListItem, Txt } from './ui';
 
 export function TransactionRow({ t, accountName }: { t: Transaction; accountName?: (id: string) => string | undefined }) {
@@ -19,9 +19,11 @@ export function TransactionRow({ t, accountName }: { t: Transaction; accountName
         : t.splits.length > 1
         ? `${t.splits.length} categories`
         : (t.splits[0]?.categoryName ?? accountName?.(t.accountId));
+  // A single-category income or expense shows its category's icon; transfers, splits and system moves show the direction.
+  const singleCategory = t.kind !== 'transfer' && !t.systemCode && t.splits.length === 1 ? t.splits[0].categoryName : null;
   return (
     <ListItem
-      icon={<TransactionIcon t={t} />}
+      icon={singleCategory ? <CategoryIcon name={singleCategory} /> : <TransactionIcon t={t} />}
       title={t.description}
       subtitle={[formatShortDate(t.occurredOn), category].filter(Boolean).join(' · ')}
       onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: t.id } })}

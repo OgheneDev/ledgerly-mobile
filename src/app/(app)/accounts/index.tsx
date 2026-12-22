@@ -61,7 +61,7 @@ export default function Accounts() {
               </View>
             ))
           ) : (
-            <Empty
+            <Empty illustration="wallet"
               title={filter === 'active' ? 'No accounts yet' : 'No archived accounts'}
               body={filter === 'active' ? 'Add bank accounts, wallets and cash to track your balance.' : undefined}
             />

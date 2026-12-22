@@ -86,7 +86,7 @@ export default function Allocations() {
           </Stack>
         ) : (
           <Card>
-            <Empty title="No income planned yet" body="Open any income you've received and choose Plan this income." />
+            <Empty illustration="split" title="No income planned yet" body="Open any income you've received and choose Plan this income." />
           </Card>
         )}
 
@@ -110,7 +110,7 @@ export default function Allocations() {
           </Card>
         ) : (
           <Card>
-            <Empty
+            <Empty illustration="split"
               title="No templates"
               body="Save a split you use often, like 20% tax, 30% savings and the rest for spending."
               action={canEdit ? 'Create a template' : undefined}

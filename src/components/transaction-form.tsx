@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiError } from '../lib/api';
 import { isIsoDate, todayIn } from '../lib/dates';
@@ -27,7 +27,10 @@ export function TransactionForm({ existing }: { existing?: TransactionDetail }) 
   const write = useWrite();
   const idem = useIdempotencyKey();
 
-  const initialKind: Kind = existing ? (existing.kind === 'income' ? 'income' : existing.kind === 'transfer' ? 'transfer' : 'expense') : 'expense';
+  // A new transaction can open on a kind, e.g. from the Overview quick actions (?kind=income).
+  const params = useLocalSearchParams<{ kind?: string }>();
+  const requestedKind: Kind = params.kind === 'income' || params.kind === 'transfer' ? params.kind : 'expense';
+  const initialKind: Kind = existing ? (existing.kind === 'income' ? 'income' : existing.kind === 'transfer' ? 'transfer' : 'expense') : requestedKind;
   const [kind, setKind] = useState<Kind>(initialKind);
   const [amount, setAmount] = useState(existing ? maskNaira(toInput(existing.amountKobo)) : '');
   const [accountId, setAccountId] = useState(existing?.accountId ?? '');

@@ -60,6 +60,7 @@ export default function Verify() {
     <Screen>
       <Stack gap={space.lg}>
         <AuthHeader
+          illustration="mail"
           title="Check your email"
           subtitle={pending ? `We sent a 6-digit code to ${pending.email}. It works for 15 minutes.` : 'Enter the 6-digit code we emailed you.'}
         />

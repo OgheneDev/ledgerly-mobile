@@ -56,7 +56,7 @@ export default function Imports() {
               </View>
             ))
           ) : (
-            <Empty title="No imports yet" />
+            <Empty illustration="sheet" title="No imports yet" />
           )}
         </Card>
       </Stack>
