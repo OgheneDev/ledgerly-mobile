@@ -1,32 +1,30 @@
 import { Plus } from 'lucide-react-native';
-import { Pressable } from 'react-native';
-import { space, useColors } from '../lib/theme';
+import { elevation, radius, space, useTheme } from '../lib/theme';
+import { PressScale } from './ui';
 
 export function Fab({ onPress, label = 'Add transaction' }: { onPress: () => void; label?: string }) {
-  const c = useColors();
+  const { colors: c, isDark } = useTheme();
   return (
-    <Pressable
+    <PressScale
       onPress={onPress}
-      accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => ({
+      scaleTo={0.9}
+      style={{
         position: 'absolute',
         right: space.lg,
         bottom: space.lg,
-        width: 56,
-        height: 56,
-        borderRadius: 18,
-        backgroundColor: pressed ? c.accentPressed : c.accent,
+        width: 58,
+        height: 58,
+        borderRadius: radius.xl - 4,
+        backgroundColor: c.accent,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: '#000',
-        shadowOpacity: 0.18,
-        shadowRadius: 10,
-        shadowOffset: { width: 0, height: 4 },
-        elevation: 4,
-      })}
+        ...elevation(false, 2),
+        // A shadow doesn't read on the dark background; a fine outline separates the button instead.
+        ...(isDark ? { borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' } : null),
+      }}
     >
       <Plus size={26} color={c.onAccent} strokeWidth={2.4} />
-    </Pressable>
+    </PressScale>
   );
 }

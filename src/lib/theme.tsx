@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, type ViewStyle } from 'react-native';
 import type { Theme } from './types';
 
 /**
@@ -88,6 +88,17 @@ export const font = {
 
 export const radius = { sm: 8, md: 12, lg: 16, xl: 24, pill: 999 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 };
+
+/**
+ * Soft elevation. In light mode a low, ink-tinted shadow lifts the surface; in dark mode shadows
+ * don't read, so surfaces keep a hairline border instead (see Card).
+ */
+export function elevation(isDark: boolean, level: 1 | 2 = 1): ViewStyle {
+  if (isDark) return {};
+  return level === 1
+    ? { shadowColor: '#1A1A2E', shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 2 }
+    : { shadowColor: '#1A1A2E', shadowOpacity: 0.12, shadowRadius: 20, shadowOffset: { width: 0, height: 8 }, elevation: 6 };
+}
 
 type ThemeValue = { colors: Colors; isDark: boolean };
 const ThemeContext = createContext<ThemeValue>({ colors: light, isDark: false });

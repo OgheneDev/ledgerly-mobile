@@ -15,6 +15,7 @@ import {
   ListItem,
   Money,
   ProgressBar,
+  ProgressRing,
   Row,
   Screen,
   Segmented,
@@ -124,6 +125,7 @@ function Budgets() {
 }
 
 function Goals() {
+  const c = useColors();
   const router = useRouter();
   const { workspace } = useWorkspace();
   const goals = useGoals(workspace?.id ?? '');
@@ -139,31 +141,29 @@ function Goals() {
       ) : (
         goals.data.map((g) => (
           <Card key={g.id} onPress={() => router.push({ pathname: '/goals/[id]', params: { id: g.id } })}>
-            <Row justify="space-between" style={{ marginBottom: 8 }}>
-              <View style={{ flex: 1 }}>
-                <Txt variant="label">{g.name}</Txt>
-                <Txt variant="caption" muted>
-                  {g.targetDate ? `By ${formatDate(g.targetDate)}` : 'No deadline'}
-                </Txt>
-              </View>
-              {g.status !== 'active' ? (
-                <Badge label={g.status[0].toUpperCase() + g.status.slice(1)} tone={g.status === 'completed' ? 'success' : 'neutral'} />
-              ) : (
-                <Txt variant="label" weight="semibold">
+            <Row gap={space.lg}>
+              <ProgressRing value={ratio(g.savedKobo, g.targetKobo)} size={64} stroke={7} color={g.status === 'completed' ? c.income : undefined}>
+                <Txt variant="caption" weight="bold">
                   {g.percentSaved}%
                 </Txt>
-              )}
-            </Row>
-            <ProgressBar value={ratio(g.savedKobo, g.targetKobo)} tone="accent" />
-            <Row justify="space-between" style={{ marginTop: 6 }}>
-              <Txt variant="caption" muted>
-                {formatNaira(g.savedKobo, { whole: true })} of {formatNaira(g.targetKobo, { whole: true })}
-              </Txt>
-              {g.monthlyNeededKobo ? (
+              </ProgressRing>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Row justify="space-between" align="flex-start">
+                  <Txt variant="label" numberOfLines={1} style={{ flex: 1 }}>
+                    {g.name}
+                  </Txt>
+                  {g.status !== 'active' ? (
+                    <Badge label={g.status[0].toUpperCase() + g.status.slice(1)} tone={g.status === 'completed' ? 'success' : 'neutral'} />
+                  ) : null}
+                </Row>
                 <Txt variant="caption" muted>
-                  {formatNaira(g.monthlyNeededKobo, { whole: true })}/month
+                  {formatNaira(g.savedKobo, { whole: true })} of {formatNaira(g.targetKobo, { whole: true })}
                 </Txt>
-              ) : null}
+                <Txt variant="caption" faint>
+                  {g.targetDate ? `By ${formatDate(g.targetDate)}` : 'No deadline'}
+                  {g.monthlyNeededKobo ? ` · ${formatNaira(g.monthlyNeededKobo, { whole: true })}/month` : ''}
+                </Txt>
+              </View>
             </Row>
           </Card>
         ))

@@ -1,12 +1,15 @@
+import { ArrowDownLeft, ArrowUpRight, PiggyBank, Scale, type LucideIcon } from 'lucide-react-native';
 import { ScrollView, View } from 'react-native';
 import { useState } from 'react';
-import { CategoryBars, IncomeExpenseChart } from '../../../components/charts';
+import { CategoryBars, DonutChart, IncomeExpenseChart, NetTrendChart } from '../../../components/charts';
+import { useSwatch } from '../../../components/labels';
 import { WorkspaceHeader } from '../../../components/workspace-header';
-import { Card, Chip, DetailRow, Divider, Empty, ErrorState, Money, Row, Screen, SectionHeader, Segmented, Stack, Txt } from '../../../components/ui';
+import { Card, Chip, DetailRow, Divider, Empty, ErrorState, Money, Row, Screen, SectionHeader, Segmented, Skeleton, Stack, Txt } from '../../../components/ui';
+import type { CategoryColor } from '../../../lib/category-style';
 import { addDays, addMonths, formatDate, startOfMonth, startOfYear, todayIn } from '../../../lib/dates';
-import { toBig } from '../../../lib/money';
+import { formatNaira, toBig } from '../../../lib/money';
 import { useBreakdown, useIncomeExpense, useNetWorth } from '../../../lib/queries';
-import { space, useColors } from '../../../lib/theme';
+import { radius, space, useColors } from '../../../lib/theme';
 import { useWorkspace } from '../../../lib/workspace';
 
 type Range = 'month' | 'last' | 'quarter' | 'half' | 'year';
@@ -30,7 +33,6 @@ function rangeFor(range: Range, today: string): { from: string; to: string; labe
 }
 
 export default function Insights() {
-  const c = useColors();
   const { workspace } = useWorkspace();
   const workspaceId = workspace?.id ?? '';
   const today = todayIn(workspace?.timezone);
@@ -73,23 +75,31 @@ export default function Insights() {
       {flow.isError ? (
         <ErrorState error={flow.error} onRetry={() => flow.refetch()} />
       ) : (
-        <Card>
-          <Row gap={space.md}>
-            <Stat label="Income" value={flow.data?.incomeKobo} color={c.income} />
-            <Stat label="Spent" value={flow.data?.expenseKobo} />
-            <Stat label="Net" value={flow.data?.netKobo} tone />
-          </Row>
-          {savingsRate !== null ? (
-            <Txt variant="caption" muted style={{ marginTop: space.sm }}>
-              {savingsRate >= 0 ? `You kept ${savingsRate}% of what came in.` : `You spent ${-savingsRate}% more than came in.`}
-            </Txt>
-          ) : null}
+        <>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            <StatTile label="Came in" value={flow.data?.incomeKobo} color="teal" icon={ArrowDownLeft} />
+            <StatTile label="Went out" value={flow.data?.expenseKobo} color="coral" icon={ArrowUpRight} />
+            <StatTile label="Left over" value={flow.data?.netKobo} color="sun" icon={Scale} sign />
+            <StatTile
+              label="Kept"
+              text={savingsRate === null ? '–' : `${savingsRate}%`}
+              color="sky"
+              icon={PiggyBank}
+              caption={savingsRate === null ? 'No income yet' : savingsRate >= 0 ? 'of what came in' : 'more spent than earned'}
+            />
+          </View>
           {flow.data && flow.data.periods.length > 1 ? (
-            <View style={{ marginTop: space.lg }}>
-              <IncomeExpenseChart periods={flow.data.periods} />
-            </View>
+            <>
+              <Card style={{ marginTop: space.md }}>
+                <IncomeExpenseChart periods={flow.data.periods} />
+              </Card>
+              <SectionHeader title="Left over each month" />
+              <Card>
+                <NetTrendChart periods={flow.data.periods} />
+              </Card>
+            </>
           ) : null}
-        </Card>
+        </>
       )}
 
       <SectionHeader title="Where it went" />
@@ -105,11 +115,8 @@ export default function Insights() {
         {breakdown.isError ? (
           <ErrorState error={breakdown.error} onRetry={() => breakdown.refetch()} />
         ) : breakdown.data && breakdown.data.categories.length ? (
-          <Stack>
-            <Row justify="space-between">
-              <Txt muted>Total</Txt>
-              <Money value={breakdown.data.totalKobo} />
-            </Row>
+          <Stack gap={space.lg}>
+            <DonutChart rows={breakdown.data.categories} totalKobo={breakdown.data.totalKobo} label={kind === 'expense' ? 'Spent' : 'Received'} />
             <Divider />
             <CategoryBars rows={breakdown.data.categories} />
           </Stack>
@@ -146,19 +153,47 @@ export default function Insights() {
   );
 }
 
-function Stat({ label, value, color, tone }: { label: string; value?: string; color?: string; tone?: boolean }) {
+/** A coloured summary tile: an icon, a label and an amount (or a short text). Two per row. */
+function StatTile({
+  label,
+  value,
+  text,
+  caption,
+  color,
+  icon: Icon,
+  sign,
+}: {
+  label: string;
+  value?: string;
+  text?: string;
+  caption?: string;
+  color: CategoryColor;
+  icon: LucideIcon;
+  sign?: boolean;
+}) {
+  const c = useColors();
+  const s = useSwatch(color);
+  const loading = value === undefined && text === undefined;
   return (
-    <View style={{ flex: 1 }}>
-      <Txt variant="caption" muted>
+    <View style={{ flexBasis: '47%', flexGrow: 1, backgroundColor: s.soft, borderRadius: radius.lg + 2, padding: space.lg, gap: 4 }}>
+      <View style={{ width: 30, height: 30, borderRadius: 10, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+        <Icon size={16} color={s.fg} strokeWidth={2.4} />
+      </View>
+      <Txt variant="caption" color={c.textMuted}>
         {label}
       </Txt>
-      {value === undefined ? (
-        <Txt variant="label" faint>
-          …
-        </Txt>
+      {loading ? (
+        <Skeleton width="70%" height={18} />
       ) : (
-        <Money value={value} whole tone={tone ? 'auto' : undefined} style={color ? { color } : undefined} />
+        <Txt variant="heading" weight="bold" numberOfLines={1} style={{ fontSize: 17 }}>
+          {text ?? formatNaira(value, { whole: true, sign })}
+        </Txt>
       )}
+      {caption ? (
+        <Txt variant="caption" faint numberOfLines={1}>
+          {caption}
+        </Txt>
+      ) : null}
     </View>
   );
 }

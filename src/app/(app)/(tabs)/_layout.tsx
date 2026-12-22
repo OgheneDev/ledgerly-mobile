@@ -1,6 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { ArrowLeftRight, ChartColumn, House, Menu, Target, type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View, type ColorValue } from 'react-native';
+import { haptic } from '../../../lib/motion';
 import { font, useColors } from '../../../lib/theme';
 
 /** The selected tab's icon sits on a sun-yellow pill (a soft one in dark mode). */
@@ -32,6 +33,7 @@ export default function TabsLayout() {
   const c = useColors();
   return (
     <Tabs
+      screenListeners={{ tabPress: () => haptic.select() }}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: c.tabActive,
