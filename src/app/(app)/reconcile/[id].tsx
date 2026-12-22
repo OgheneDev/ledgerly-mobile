@@ -134,7 +134,7 @@ export default function ReconcileScreen() {
       <ErrorBanner error={error} />
       {open ? (
         <Txt variant="caption" muted>
-          Tick each transaction that appears on the statement. Pending and later-dated ones aren't listed.
+          Tick each transaction that appears on the statement. Pending and later-dated ones aren’t listed.
         </Txt>
       ) : null}
     </Stack>

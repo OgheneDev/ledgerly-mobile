@@ -1,6 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { CalendarClock } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { obligationKindLabel, occurrenceLabel, occurrenceTone, paymentLabel, paymentTone, frequencyLabel } from '../../../components/labels';
 import { WorkspaceHeader } from '../../../components/workspace-header';
@@ -33,11 +33,14 @@ const TABS: Tab[] = ['budgets', 'goals', 'bills', 'income'];
 
 export default function Plan() {
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = useState<Tab>('budgets');
-
-  useEffect(() => {
-    if (params.tab && TABS.includes(params.tab as Tab)) setTab(params.tab as Tab);
-  }, [params.tab]);
+  const requested = params.tab && TABS.includes(params.tab as Tab) ? (params.tab as Tab) : null;
+  const [tab, setTab] = useState<Tab>(requested ?? 'budgets');
+  // A link that names a tab (e.g. from the Overview) switches to it, also when this screen is already open.
+  const [lastRequested, setLastRequested] = useState(requested);
+  if (requested !== lastRequested) {
+    setLastRequested(requested);
+    if (requested) setTab(requested);
+  }
 
   return (
     <Screen safeTop>

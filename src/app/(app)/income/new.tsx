@@ -71,7 +71,7 @@ export default function NewExpectedPayment() {
   return (
     <Screen footer={<Button title="Save" onPress={submit} loading={write.isPending} />}>
       <Stack gap={space.lg}>
-        <Txt muted>Track money you're owed, like an unpaid invoice. Nothing is added to your balance until you mark it received.</Txt>
+        <Txt muted>Track money you’re owed, like an unpaid invoice. Nothing is added to your balance until you mark it received.</Txt>
         <ErrorBanner error={write.error} />
         <Field
           label="Description"

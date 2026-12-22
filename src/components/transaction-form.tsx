@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ApiError } from '../lib/api';
 import { isIsoDate, todayIn } from '../lib/dates';
 import { parseNaira, toInput, maskNaira } from '../lib/money';
@@ -33,7 +33,7 @@ export function TransactionForm({ existing }: { existing?: TransactionDetail }) 
   const initialKind: Kind = existing ? (existing.kind === 'income' ? 'income' : existing.kind === 'transfer' ? 'transfer' : 'expense') : requestedKind;
   const [kind, setKind] = useState<Kind>(initialKind);
   const [amount, setAmount] = useState(existing ? maskNaira(toInput(existing.amountKobo)) : '');
-  const [accountId, setAccountId] = useState(existing?.accountId ?? '');
+  const [chosenAccountId, setAccountId] = useState(existing?.accountId ?? '');
   const [toAccountId, setToAccountId] = useState(existing?.counterAccountId ?? '');
   const [categoryId, setCategoryId] = useState(existing?.splits.length === 1 ? existing.splits[0].categoryId : '');
   const initialLines = (existing?.splits ?? []).map((sp, i) => ({ key: i, categoryId: sp.categoryId, amount: maskNaira(toInput(sp.amountKobo)) }));
@@ -68,10 +68,8 @@ export function TransactionForm({ existing }: { existing?: TransactionDetail }) 
     [sources.data],
   );
 
-  // Default to the first account so the common case is one tap shorter.
-  useEffect(() => {
-    if (!accountId && accountOptions.length && !existing) setAccountId(accountOptions[0].value);
-  }, [accountId, accountOptions, existing]);
+  // A new transaction defaults to the first account, so the common case is one tap shorter.
+  const accountId = chosenAccountId || (existing ? '' : (accountOptions[0]?.value ?? ''));
 
   const future = isIsoDate(date) && date > today;
   const amountKobo = parseNaira(amount);
@@ -180,7 +178,7 @@ export function TransactionForm({ existing }: { existing?: TransactionDetail }) 
         {locked ? (
           <Card>
             <Txt variant="caption" muted>
-              This transaction is part of a completed reconciliation, so it's locked. Reopen that reconciliation to correct it.
+              This transaction is part of a completed reconciliation, so it’s locked. Reopen that reconciliation to correct it.
             </Txt>
           </Card>
         ) : null}

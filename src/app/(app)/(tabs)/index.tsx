@@ -125,7 +125,7 @@ export default function Overview() {
                 <HandCoins size={18} color={c.text} />
               </IconBadge>
               <View style={{ flex: 1 }}>
-                <Txt variant="label">Payments you're expecting</Txt>
+                <Txt variant="label">Payments you’re expecting</Txt>
                 <Txt variant="caption" muted>
                   Still to come from clients and other sources
                 </Txt>

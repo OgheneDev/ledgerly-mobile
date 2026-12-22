@@ -36,8 +36,8 @@ export default function Allocations() {
     >
       <Stack gap={space.md}>
         <Txt muted>
-          Decide how each payment you receive should be divided: tax, savings, bills, spending. A plan doesn't move money. Lines linked
-          to an account can be moved in one tap when you're ready.
+          Decide how each payment you receive should be divided: tax, savings, bills, spending. A plan doesn’t move money. Lines linked
+          to an account can be moved in one tap when you’re ready.
         </Txt>
 
         {canEdit && unplanned.length ? (

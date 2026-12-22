@@ -93,7 +93,7 @@ export default function Verify() {
         />
         <Button title="Verify and continue" onPress={() => submit()} loading={busy} />
         <Row justify="center" gap={6}>
-          <Txt muted>Didn't get it?</Txt>
+          <Txt muted>Didn’t get it?</Txt>
           <Pressable onPress={resend} disabled={cooldown > 0 || !email} hitSlop={8}>
             <Txt variant="label" color={cooldown > 0 ? c.textFaint : c.primary}>
               {cooldown > 0 ? `Resend in ${cooldown}s` : 'Send a new code'}
