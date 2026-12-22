@@ -8,7 +8,8 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emmanueloghene.ledgerly"
+      "bundleIdentifier": "com.emmanueloghene.ledgerly",
+      "associatedDomains": ["webcredentials:ledgerly-backend-fy4l.onrender.com"]
     },
     "android": {
       "adaptiveIcon": {

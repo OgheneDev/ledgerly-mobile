@@ -39,7 +39,15 @@ export default function ResetPassword() {
       <Stack gap={space.lg}>
         <AuthHeader illustration="mail" title="Choose a new password" subtitle="Enter the code we emailed you. It works for 15 minutes." />
         <ErrorBanner error={error} />
-        <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
+        <Field
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          autoComplete="username"
+          textContentType="username"
+        />
         <Field
           label="Code"
           value={code}
@@ -56,6 +64,7 @@ export default function ResetPassword() {
           secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
+          passwordRules="minlength: 8;"
           placeholder="At least 8 characters"
         />
         <Button title="Set new password" onPress={submit} loading={busy} />

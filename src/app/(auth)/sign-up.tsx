@@ -53,9 +53,9 @@ export default function SignUp() {
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
-          autoComplete="email"
+          autoComplete="username"
           keyboardType="email-address"
-          textContentType="emailAddress"
+          textContentType="username"
           placeholder="you@example.com"
           error={fieldError('email')}
         />
@@ -66,6 +66,7 @@ export default function SignUp() {
           secureTextEntry
           autoComplete="new-password"
           textContentType="newPassword"
+          passwordRules="minlength: 8;"
           placeholder="At least 8 characters"
           error={passwordError ?? fieldError('password')}
         />

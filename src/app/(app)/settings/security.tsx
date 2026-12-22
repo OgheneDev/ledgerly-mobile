@@ -1,16 +1,17 @@
 import { Smartphone } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, TextInput, View } from 'react-native';
 import { Badge, Button, Card, Divider, ErrorBanner, Field, IconBadge, ListItem, Screen, SectionHeader, Sheet, Stack, Txt } from '../../../components/ui';
 import { api } from '../../../lib/api';
 import { formatTimestamp } from '../../../lib/dates';
-import { useSessions, useWrite } from '../../../lib/queries';
+import { useMe, useSessions, useWrite } from '../../../lib/queries';
 import { useSession } from '../../../lib/session';
 import { space, useColors } from '../../../lib/theme';
 
 export default function Security() {
   const c = useColors();
   const sessions = useSessions();
+  const me = useMe();
   const { signOut } = useSession();
   const write = useWrite();
   const [current, setCurrent] = useState('');
@@ -54,7 +55,25 @@ export default function Security() {
         <Card>
           <Stack gap={space.md}>
             <Txt variant="heading">Change password</Txt>
-            <Field label="Current password" value={current} onChangeText={setCurrent} secureTextEntry autoComplete="current-password" />
+            {/* Hidden username so the OS ties the new (suggested) password to this account. */}
+            <TextInput
+              value={me.data?.email ?? ''}
+              autoComplete="username"
+              textContentType="username"
+              editable={false}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              pointerEvents="none"
+              style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+            />
+            <Field
+              label="Current password"
+              value={current}
+              onChangeText={setCurrent}
+              secureTextEntry
+              autoComplete="current-password"
+              textContentType="password"
+            />
             <Field
               label="New password"
               value={next}
@@ -62,6 +81,7 @@ export default function Security() {
               secureTextEntry
               autoComplete="new-password"
               textContentType="newPassword"
+              passwordRules="minlength: 8;"
               hint="At least 8 characters"
             />
             <Button title="Change password" size="sm" onPress={changePassword} loading={write.isPending} disabled={!current || next.length < 8} />
