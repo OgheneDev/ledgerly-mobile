@@ -1,18 +1,20 @@
 import { View } from 'react-native';
-import Svg, { Path, Rect } from 'react-native-svg';
-import { space, useColors } from '../lib/theme';
+import Svg, { Rect } from 'react-native-svg';
+import { space } from '../lib/theme';
 import { Row, Txt } from './ui';
 
-/** Ledgerly mark: stacked ledger lines rising, in forest green with a lime accent. */
+/** Brand colors of the mark; fixed so it matches the app icon in both themes. */
+export const brand = { sun: '#FFC83D', ink: '#1A1A2E', coral: '#FF5A5F', teal: '#13A88F' };
+
+/** Ledgerly mark: an ink "L" with ledger lines rising inside it, on sunny yellow. Same drawing as assets/icon.png. */
 export function LogoMark({ size = 40 }: { size?: number }) {
-  const c = useColors();
   return (
-    <Svg width={size} height={size} viewBox="0 0 40 40" accessibilityLabel="Ledgerly">
-      <Rect width={40} height={40} rx={11} fill={c.primary} />
-      <Path d="M11 27h18" stroke={c.onPrimary} strokeWidth={2.6} strokeLinecap="round" opacity={0.55} />
-      <Path d="M11 21h12" stroke={c.onPrimary} strokeWidth={2.6} strokeLinecap="round" opacity={0.8} />
-      <Path d="M11 15h7" stroke={c.onPrimary} strokeWidth={2.6} strokeLinecap="round" />
-      <Path d="M24 16.5l5-4.5" stroke={c.accent} strokeWidth={2.6} strokeLinecap="round" />
+    <Svg width={size} height={size} viewBox="0 0 1024 1024" accessibilityLabel="Ledgerly">
+      <Rect width={1024} height={1024} rx={230} fill={brand.sun} />
+      <Rect x={290} y={230} width={140} height={564} rx={70} fill={brand.ink} />
+      <Rect x={290} y={654} width={444} height={140} rx={70} fill={brand.ink} />
+      <Rect x={500} y={474} width={234} height={96} rx={48} fill={brand.coral} />
+      <Rect x={500} y={330} width={150} height={96} rx={48} fill={brand.teal} />
     </Svg>
   );
 }
