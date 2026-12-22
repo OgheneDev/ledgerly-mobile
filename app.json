@@ -1,25 +1,66 @@
 {
   "expo": {
-    "name": "ledgerly-mobile",
-    "slug": "ledgerly-mobile",
+    "name": "Ledgerly",
+    "slug": "ledgerly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.emmanueloghene.ledgerly"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1F4D3A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.emmanueloghene.ledgerly"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F7F7F4",
+          "dark": {
+            "backgroundColor": "#17181A"
+          },
+          "imageWidth": 120,
+          "image": "./assets/splash-icon.png"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ledgerly uses your photos to attach receipts to transactions.",
+          "cameraPermission": "Ledgerly uses the camera to photograph receipts.",
+          "microphonePermission": false
+        }
+      ],
+      "expo-sharing"
+    ],
+    "scheme": "ledgerly",
+    "experiments": {
+      "typedRoutes": false
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "bdeaa306-eb6f-42d9-a86a-e255ae9df71a"
+      }
     }
   }
 }
