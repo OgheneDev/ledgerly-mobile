@@ -116,7 +116,7 @@ export default function MoveBetweenWorkspaces() {
         <Field label="Description" value={description} onChangeText={setDescription} placeholder="Transfer between workspaces" maxLength={200} />
         <Card>
           <Txt variant="caption" muted>
-            {meaning} It isn't counted as income or spending in either workspace, and both sides are recorded together.
+            {meaning} It isn’t counted as income or spending in either workspace, and both sides are recorded together.
           </Txt>
         </Card>
       </Stack>

@@ -98,7 +98,7 @@ export default function ApplyAllocation() {
               </Txt>
             ) : built.fixedTotal > Number(t.amountKobo) ? (
               <Txt variant="caption" color={c.danger}>
-                That's more than the payment.
+                That’s more than the payment.
               </Txt>
             ) : null}
           </>

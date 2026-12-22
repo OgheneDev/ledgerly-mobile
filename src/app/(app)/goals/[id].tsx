@@ -230,7 +230,7 @@ function ContributionSheet({
           />
         ) : (
           <Txt variant="caption" muted>
-            This earmarks money for the goal. It isn't new income and doesn't move money between accounts.
+            This earmarks money for the goal. It isn’t new income and doesn’t move money between accounts.
           </Txt>
         )}
         <Field label="Note" value={note} onChangeText={setNote} placeholder="Optional" maxLength={200} />

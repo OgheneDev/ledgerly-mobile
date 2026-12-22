@@ -71,7 +71,7 @@ export default function SignUp() {
         />
         <Button title="Create account" onPress={submit} loading={busy} />
         <Txt variant="caption" faint align="center">
-          We'll email you a 6-digit code to confirm your address.
+          We’ll email you a 6-digit code to confirm your address.
         </Txt>
       </Stack>
     </Screen>

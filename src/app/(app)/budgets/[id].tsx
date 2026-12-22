@@ -81,7 +81,7 @@ export default function BudgetDetail() {
           </Card>
         ) : (
           <Card>
-            <Txt muted>This budget isn't running today ({b.archivedAt ? 'archived' : 'outside its dates'}).</Txt>
+            <Txt muted>This budget isn’t running today ({b.archivedAt ? 'archived' : 'outside its dates'}).</Txt>
           </Card>
         )}
 

@@ -163,7 +163,7 @@ export default function NewBill() {
           </Row>
         </View>
         <Txt variant="caption" faint>
-          Recording this doesn't change any balance. Money only moves when you mark a payment as paid.
+          Recording this doesn’t change any balance. Money only moves when you mark a payment as paid.
         </Txt>
       </Stack>
     </Screen>

@@ -48,8 +48,8 @@ export default function StartReconciliation() {
     <Screen footer={<Button title="Start" onPress={start} loading={busy} disabled={!valid} />}>
       <Stack gap={space.lg}>
         <Txt muted>
-          Take the closing balance from your {account.data?.name ?? 'bank'} statement. Next you'll tick off each transaction that appears
-          on it, until Ledgerly's figure matches the statement.
+          Take the closing balance from your {account.data?.name ?? 'bank'} statement. Next you’ll tick off each transaction that appears
+          on it, until Ledgerly’s figure matches the statement.
         </Txt>
         <ErrorBanner error={error} />
         <DateField

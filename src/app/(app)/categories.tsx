@@ -110,7 +110,7 @@ function EditCategory({ workspaceId, category, onClose }: { workspaceId: string;
           }
         />
         <Txt variant="caption" faint>
-          Built-in categories can't be changed.
+          Built-in categories can’t be changed.
         </Txt>
       </Stack>
     </Sheet>

@@ -143,7 +143,7 @@ export default function Transactions() {
             <ActivityIndicator color={c.primary} style={{ margin: space.lg }} />
           ) : query.hasNextPage ? undefined : items.length > 20 ? (
             <Txt variant="caption" faint align="center" style={{ margin: space.lg }}>
-              That's everything.
+              That’s everything.
             </Txt>
           ) : undefined
         }
