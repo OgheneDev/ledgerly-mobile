@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { G, Line, Rect, Text as SvgText } from 'react-native-svg';
+import { categoryColors, categoryStyle } from '../lib/category-style';
 import { formatMonth } from '../lib/dates';
 import { formatCompact, formatNaira, toChartNumber } from '../lib/money';
 import { font, space, useColors } from '../lib/theme';
@@ -130,7 +131,6 @@ export function CategoryBars({
   rows: { name: string; amountKobo: string; percent: number }[];
 }) {
   const c = useColors();
-  const palette = [c.primary, c.accent, c.income, c.warning, c.textMuted];
   return (
     <View style={{ gap: space.md }}>
       {rows.map((r, i) => (
@@ -152,12 +152,42 @@ export function CategoryBars({
                 width: `${Math.max(r.percent, 1)}%`,
                 height: '100%',
                 borderRadius: 3,
-                backgroundColor: palette[i % palette.length],
+                backgroundColor: categoryColors[categoryStyle(r.name).color].base,
               }}
             />
           </View>
         </View>
       ))}
+    </View>
+  );
+}
+
+/**
+ * One bar split by category, each in its category color, with a legend: where the month's money went.
+ * The four largest are shown by name; the rest are grouped as "Other".
+ */
+export function SpendingBar({ rows }: { rows: { name: string; percent: number }[] }) {
+  const c = useColors();
+  const top = rows.slice(0, 4).map((r) => ({ ...r, color: categoryColors[categoryStyle(r.name).color].base }));
+  const rest = rows.slice(4).reduce((sum, r) => sum + r.percent, 0);
+  const parts = rest > 0 ? [...top, { name: 'Other', percent: rest, color: c.textFaint }] : top;
+  return (
+    <View style={{ gap: space.md }}>
+      <View style={{ flexDirection: 'row', gap: 3, height: 12 }} accessibilityLabel={parts.map((p) => `${p.name} ${p.percent}%`).join(', ')}>
+        {parts.map((p) => (
+          <View key={p.name} style={{ flex: Math.max(p.percent, 2), backgroundColor: p.color, borderRadius: 6 }} />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 6 }}>
+        {parts.map((p) => (
+          <Row key={p.name} gap={6}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: p.color }} />
+            <Txt variant="caption" muted>
+              {p.name} {p.percent}%
+            </Txt>
+          </Row>
+        ))}
+      </View>
     </View>
   );
 }

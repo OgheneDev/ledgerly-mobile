@@ -120,10 +120,10 @@ export default function ReconcileScreen() {
             marginTop: space.md,
             padding: space.md,
             borderRadius: radius.md,
-            backgroundColor: difference === 0n ? c.primarySoft : c.warningSoft,
+            backgroundColor: difference === 0n ? c.incomeSoft : c.warningSoft,
           }}
         >
-          <Txt variant="caption" color={difference === 0n ? c.primary : c.warning}>
+          <Txt variant="caption" color={difference === 0n ? c.income : c.warning}>
             {difference === 0n ? 'Balanced' : 'Difference'}
           </Txt>
           <Txt variant="title" color={difference === 0n ? c.primary : c.warning}>

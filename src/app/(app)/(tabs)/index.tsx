@@ -1,9 +1,19 @@
 import { useRouter } from 'expo-router';
-import { CalendarClock, HandCoins, Plus } from 'lucide-react-native';
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  CalendarClock,
+  HandCoins,
+  Plus,
+  ReceiptText,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { Fab } from '../../../components/fab';
 import { Pressable, ScrollView, View } from 'react-native';
-import { IncomeExpenseChart } from '../../../components/charts';
-import { AccountIcon } from '../../../components/labels';
+import { IncomeExpenseChart, SpendingBar } from '../../../components/charts';
+import { AccountIcon, useSwatch } from '../../../components/labels';
+import { categoryColors, type CategoryColor } from '../../../lib/category-style';
 import { TransactionRow } from '../../../components/transaction-row';
 import { WorkspaceHeader } from '../../../components/workspace-header';
 import {
@@ -23,9 +33,9 @@ import {
   Stack,
   Txt,
 } from '../../../components/ui';
-import { formatMonth, relativeDay } from '../../../lib/dates';
+import { formatMonth, relativeDay, startOfMonth, todayIn } from '../../../lib/dates';
 import { formatNaira, ratio, toBig } from '../../../lib/money';
-import { useDashboard } from '../../../lib/queries';
+import { useBreakdown, useDashboard } from '../../../lib/queries';
 import { radius, space, useColors } from '../../../lib/theme';
 import { useWorkspace, useWorkspaceId } from '../../../lib/workspace';
 
@@ -33,8 +43,10 @@ export default function Overview() {
   const c = useColors();
   const router = useRouter();
   const workspaceId = useWorkspaceId();
-  const { canEdit } = useWorkspace();
+  const { canEdit, workspace } = useWorkspace();
   const dashboard = useDashboard(workspaceId);
+  const today = todayIn(workspace?.timezone);
+  const spending = useBreakdown(workspaceId, startOfMonth(today), today, 'expense');
 
   if (dashboard.isPending) return <Loading />;
   if (dashboard.isError) {
@@ -54,21 +66,50 @@ export default function Overview() {
       <Screen safeTop refreshing={dashboard.isRefetching} onRefresh={() => dashboard.refetch()}>
         <WorkspaceHeader />
 
-        {/* Financial position */}
-        <Card style={{ backgroundColor: c.primary, borderColor: c.primary }}>
-          <Txt variant="overline" color={c.onPrimary} style={{ opacity: 0.75 }}>
+        {/* Financial position: the yellow hero card, with the icon's ledger lines as decoration */}
+        <View style={{ backgroundColor: c.hero, borderRadius: radius.xl, padding: space.xl - 4, overflow: 'hidden' }}>
+          <View pointerEvents="none" style={{ position: 'absolute', right: -12, top: 16, gap: 6, alignItems: 'flex-end' }}>
+            <View style={{ width: 44, height: 14, borderRadius: 7, backgroundColor: categoryColors.teal.base }} />
+            <View style={{ width: 68, height: 14, borderRadius: 7, backgroundColor: categoryColors.coral.base }} />
+          </View>
+          <Txt variant="overline" color={c.onHero} style={{ opacity: 0.75 }}>
             Total balance
           </Txt>
-          <Money value={d.totalBalanceKobo} variant="display" style={{ color: c.onPrimary, marginTop: 6 }} />
-          <Txt variant="caption" color={c.onPrimary} style={{ opacity: 0.75, marginTop: 2 }}>
+          <Money value={d.totalBalanceKobo} variant="display" style={{ color: c.onHero, marginTop: 6 }} />
+          <Txt variant="caption" color={c.onHero} style={{ opacity: 0.75, marginTop: 2 }}>
             Across {d.accounts.length} {d.accounts.length === 1 ? 'account' : 'accounts'}
           </Txt>
-          <Row style={{ marginTop: space.lg }} gap={space.md}>
+          <Row style={{ marginTop: space.lg, backgroundColor: 'rgba(26,26,46,0.08)', borderRadius: radius.lg, padding: space.md }} gap={space.md}>
             <MonthStat label={`${formatMonth(d.month.from)} income`} value={formatNaira(d.month.incomeKobo, { whole: true })} />
             <MonthStat label={`${formatMonth(d.month.from)} spent`} value={formatNaira(d.month.expenseKobo, { whole: true })} />
-            <MonthStat label="Net" value={formatNaira(d.month.netKobo, { whole: true, sign: true })} accent={net >= 0n} />
+            <MonthStat
+              label="Net"
+              value={formatNaira(d.month.netKobo, { whole: true, sign: true })}
+              color={net >= 0n ? c.heroPositive : c.heroNegative}
+            />
           </Row>
-        </Card>
+        </View>
+
+        {canEdit ? (
+          <Row style={{ marginTop: space.lg }} justify="space-between">
+            <QuickAction label="Income" color="teal" icon={ArrowDownLeft} onPress={() => router.push({ pathname: '/transaction/new', params: { kind: 'income' } })} />
+            <QuickAction label="Expense" color="coral" icon={ArrowUpRight} onPress={() => router.push({ pathname: '/transaction/new', params: { kind: 'expense' } })} />
+            <QuickAction label="Transfer" color="sky" icon={ArrowLeftRight} onPress={() => router.push({ pathname: '/transaction/new', params: { kind: 'transfer' } })} />
+            <QuickAction label="Bill" color="violet" icon={ReceiptText} onPress={() => router.push('/bills/new')} />
+          </Row>
+        ) : null}
+
+        {spending.data && spending.data.categories.length ? (
+          <Card onPress={() => router.push('/insights')} style={{ marginTop: space.lg, borderRadius: radius.xl - 4 }}>
+            <Row justify="space-between" style={{ marginBottom: space.md }}>
+              <Txt variant="heading" style={{ fontSize: 15 }}>
+                Spending this month
+              </Txt>
+              <Money value={spending.data.totalKobo} variant="caption" whole style={{ color: c.textMuted }} />
+            </Row>
+            <SpendingBar rows={spending.data.categories} />
+          </Card>
+        ) : null}
 
         {toBig(d.outstandingPaymentsKobo) > 0n ? (
           <Card onPress={() => router.push({ pathname: '/plan', params: { tab: 'income' } })} style={{ marginTop: space.md }}>
@@ -245,16 +286,36 @@ export default function Overview() {
   );
 }
 
-function MonthStat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function MonthStat({ label, value, color }: { label: string; value: string; color?: string }) {
   const c = useColors();
   return (
     <View style={{ flex: 1 }}>
-      <Txt variant="caption" color={c.onPrimary} style={{ opacity: 0.7 }} numberOfLines={1}>
+      <Txt variant="caption" color={c.onHero} style={{ opacity: 0.7 }} numberOfLines={1}>
         {label}
       </Txt>
-      <Txt variant="label" weight="semibold" color={accent ? c.accent : c.onPrimary} numberOfLines={1}>
+      <Txt variant="label" weight={color ? 'bold' : 'semibold'} color={color ?? c.onHero} numberOfLines={1}>
         {value}
       </Txt>
     </View>
+  );
+}
+
+function QuickAction({ label, color, icon: Icon, onPress }: { label: string; color: CategoryColor; icon: LucideIcon; onPress: () => void }) {
+  const c = useColors();
+  const s = useSwatch(color);
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Add ${label.toLowerCase()}`}
+      style={({ pressed }) => ({ alignItems: 'center', gap: 6, width: 72, opacity: pressed ? 0.7 : 1 })}
+    >
+      <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: s.soft, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon size={22} color={s.fg} strokeWidth={2.2} />
+      </View>
+      <Txt variant="caption" weight="medium" color={c.textMuted}>
+        {label}
+      </Txt>
+    </Pressable>
   );
 }

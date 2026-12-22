@@ -816,11 +816,24 @@ export function ListItem({
   );
 }
 
-export function IconBadge({ children, tone = 'neutral' }: { children: ReactNode; tone?: 'neutral' | 'income' | 'expense' | 'accent' }) {
+export function IconBadge({
+  children,
+  tone = 'neutral',
+  background,
+  size = 38,
+}: {
+  children: ReactNode;
+  tone?: 'neutral' | 'income' | 'expense' | 'accent';
+  /** Overrides the tone, e.g. a category's soft color. */
+  background?: string;
+  size?: number;
+}) {
   const c = useColors();
-  const bg = { neutral: c.surfaceMuted, income: c.primarySoft, expense: c.dangerSoft, accent: c.accentSoft }[tone];
+  const bg = background ?? { neutral: c.surfaceMuted, income: c.incomeSoft, expense: c.dangerSoft, accent: c.accentSoft }[tone];
   return (
-    <View style={{ width: 38, height: 38, borderRadius: 11, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+    <View
+      style={{ width: size, height: size, borderRadius: Math.round(size * 0.35), backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}
+    >
       {children}
     </View>
   );
@@ -830,7 +843,7 @@ export function Badge({ label, tone = 'neutral' }: { label: string; tone?: 'neut
   const c = useColors();
   const palette = {
     neutral: [c.surfaceMuted, c.textMuted],
-    success: [c.primarySoft, c.primary],
+    success: [c.incomeSoft, c.income],
     warning: [c.warningSoft, c.warning],
     danger: [c.dangerSoft, c.danger],
     accent: [c.accentSoft, c.text],

@@ -16,7 +16,7 @@ export function Fab({ onPress, label = 'Add transaction' }: { onPress: () => voi
         width: 56,
         height: 56,
         borderRadius: 18,
-        backgroundColor: pressed ? c.primaryPressed : c.primary,
+        backgroundColor: pressed ? c.accentPressed : c.accent,
         alignItems: 'center',
         justifyContent: 'center',
         shadowColor: '#000',
@@ -26,7 +26,7 @@ export function Fab({ onPress, label = 'Add transaction' }: { onPress: () => voi
         elevation: 4,
       })}
     >
-      <Plus size={24} color={c.onPrimary} />
+      <Plus size={26} color={c.onAccent} strokeWidth={2.4} />
     </Pressable>
   );
 }

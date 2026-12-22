@@ -1,7 +1,32 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { ArrowLeftRight, ChartColumn, House, Menu, Target } from 'lucide-react-native';
-import { StyleSheet } from 'react-native';
+import { ArrowLeftRight, ChartColumn, House, Menu, Target, type LucideIcon } from 'lucide-react-native';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import { font, useColors } from '../../../lib/theme';
+
+/** The selected tab's icon sits on a sun-yellow pill (a soft one in dark mode). */
+function TabIcon({ icon: Icon, focused, color }: { icon: LucideIcon; focused: boolean; color: ColorValue }) {
+  const c = useColors();
+  return (
+    <View
+      style={{
+        width: 52,
+        height: 28,
+        borderRadius: 14,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: focused ? c.tabPill : 'transparent',
+      }}
+    >
+      <Icon color={color as string} size={20} strokeWidth={focused ? 2.3 : 2} />
+    </View>
+  );
+}
+
+function icon(Icon: LucideIcon) {
+  return function TabBarIcon({ focused, color }: { focused: boolean; color: ColorValue }) {
+    return <TabIcon icon={Icon} focused={focused} color={color} />;
+  };
+}
 
 export default function TabsLayout() {
   const c = useColors();
@@ -9,9 +34,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: c.primary,
+        tabBarActiveTintColor: c.tabActive,
         tabBarInactiveTintColor: c.textFaint,
-        tabBarLabelStyle: { fontFamily: font.medium, fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: font.semibold, fontSize: 11 },
         tabBarStyle: {
           backgroundColor: c.surface,
           borderTopColor: c.border,
@@ -20,17 +45,11 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: c.background },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Overview', tabBarIcon: ({ color, size }) => <House color={color} size={size - 2} /> }} />
-      <Tabs.Screen
-        name="transactions"
-        options={{ title: 'Activity', tabBarIcon: ({ color, size }) => <ArrowLeftRight color={color} size={size - 2} /> }}
-      />
-      <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: ({ color, size }) => <Target color={color} size={size - 2} /> }} />
-      <Tabs.Screen
-        name="insights"
-        options={{ title: 'Insights', tabBarIcon: ({ color, size }) => <ChartColumn color={color} size={size - 2} /> }}
-      />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: ({ color, size }) => <Menu color={color} size={size - 2} /> }} />
+      <Tabs.Screen name="index" options={{ title: 'Overview', tabBarIcon: icon(House) }} />
+      <Tabs.Screen name="transactions" options={{ title: 'Activity', tabBarIcon: icon(ArrowLeftRight) }} />
+      <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: icon(Target) }} />
+      <Tabs.Screen name="insights" options={{ title: 'Insights', tabBarIcon: icon(ChartColumn) }} />
+      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon(Menu) }} />
     </Tabs>
   );
 }

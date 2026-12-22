@@ -29,12 +29,12 @@ export default function More() {
               width: 48,
               height: 48,
               borderRadius: 24,
-              backgroundColor: c.primarySoft,
+              backgroundColor: c.accent,
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Txt variant="heading" color={c.primary}>
+            <Txt variant="heading" color={c.onAccent}>
               {(me.data?.fullName ?? '?')
                 .split(' ')
                 .map((p) => p[0])
