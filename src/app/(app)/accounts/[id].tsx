@@ -161,7 +161,7 @@ export default function AccountDetail() {
               </View>
             ))
           ) : (
-            <Empty title="No transactions yet" />
+            <Empty illustration="receipt" title="No transactions yet" />
           )}
         </Card>
         {history.hasNextPage ? (

@@ -97,7 +97,7 @@ export default function Notifications() {
         query.isPending ? (
           <ActivityIndicator color={c.primary} style={{ margin: space.xl }} />
         ) : (
-          <Empty title="You're all caught up" body="Budget alerts, bill reminders and goal milestones will show here." icon={<Bell size={28} color={c.primary} />} />
+          <Empty illustration="bell" title="You're all caught up" body="Budget alerts, bill reminders and goal milestones will show here." />
         )
       }
       onEndReached={() => {

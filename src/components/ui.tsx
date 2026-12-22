@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ApiError } from '../lib/api';
+import { Illustration, type IllustrationName } from './illustrations';
 import { addDays, isIsoDate } from '../lib/dates';
 import { formatNaira, maskNaira, type Kobo } from '../lib/money';
 import { font, radius, space, useColors, type Colors } from '../lib/theme';
@@ -882,10 +883,31 @@ export function Loading({ label }: { label?: string }) {
   );
 }
 
-export function Empty({ title, body, action, onAction, icon }: { title: string; body?: string; action?: string; onAction?: () => void; icon?: ReactNode }) {
+export function Empty({
+  title,
+  body,
+  action,
+  onAction,
+  icon,
+  illustration,
+}: {
+  title: string;
+  body?: string;
+  action?: string;
+  onAction?: () => void;
+  icon?: ReactNode;
+  /** A drawing above the title; preferred over `icon`. */
+  illustration?: IllustrationName;
+}) {
   return (
     <View style={{ alignItems: 'center', paddingVertical: space.xl, paddingHorizontal: space.lg, gap: space.sm }}>
-      {icon}
+      {illustration ? (
+        <View style={{ marginBottom: space.xs }}>
+          <Illustration name={illustration} width={168} />
+        </View>
+      ) : (
+        icon
+      )}
       <Txt variant="heading" align="center">
         {title}
       </Txt>

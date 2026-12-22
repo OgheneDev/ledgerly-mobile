@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 import { space } from '../lib/theme';
+import { Illustration, type IllustrationName } from './illustrations';
 import { Row, Txt } from './ui';
 
 /** Brand colors of the mark; fixed so it matches the app icon in both themes. */
@@ -19,7 +20,7 @@ export function LogoMark({ size = 40 }: { size?: number }) {
   );
 }
 
-export function AuthHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+export function AuthHeader({ title, subtitle, illustration }: { title: string; subtitle?: string; illustration?: IllustrationName }) {
   return (
     <View style={{ gap: space.lg, marginBottom: space.xl }}>
       <Row gap={10}>
@@ -28,6 +29,11 @@ export function AuthHeader({ title, subtitle }: { title: string; subtitle?: stri
           Ledgerly
         </Txt>
       </Row>
+      {illustration ? (
+        <View style={{ alignItems: 'center', marginVertical: space.sm }}>
+          <Illustration name={illustration} width={200} />
+        </View>
+      ) : null}
       <View style={{ gap: 6 }}>
         <Txt variant="title">{title}</Txt>
         {subtitle ? <Txt muted>{subtitle}</Txt> : null}

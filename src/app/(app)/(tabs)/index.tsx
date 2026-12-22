@@ -174,7 +174,7 @@ export default function Overview() {
           </ScrollView>
         ) : (
           <Card>
-            <Empty title="No accounts yet" body="Add the accounts you use to see your balance here." action={canEdit ? 'Add account' : undefined} onAction={() => router.push('/accounts/new')} />
+            <Empty illustration="wallet" title="No accounts yet" body="Add the accounts you use to see your balance here." action={canEdit ? 'Add account' : undefined} onAction={() => router.push('/accounts/new')} />
           </Card>
         )}
 
@@ -276,7 +276,7 @@ export default function Overview() {
               </View>
             ))
           ) : (
-            <Empty title="Nothing recorded yet" body="Add income or an expense to start tracking." />
+            <Empty illustration="receipt" title="Nothing recorded yet" body="Add income or an expense to start tracking." />
           )}
         </Card>
         <View style={{ height: 64 }} />

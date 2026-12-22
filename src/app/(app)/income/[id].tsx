@@ -48,7 +48,7 @@ export default function ExpectedPaymentDetail() {
 
   if (list.isPending) return <Loading />;
   if (list.isError) return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
-  if (!payment) return <Empty title="Payment not found" />;
+  if (!payment) return <Empty illustration="search" title="Payment not found" />;
 
   const open = payment.status !== 'received' && payment.status !== 'cancelled';
   const amountText = amount ?? maskNaira(toInput(payment.outstandingKobo));

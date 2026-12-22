@@ -37,7 +37,7 @@ export default function ResetPassword() {
   return (
     <Screen>
       <Stack gap={space.lg}>
-        <AuthHeader title="Choose a new password" subtitle="Enter the code we emailed you. It works for 15 minutes." />
+        <AuthHeader illustration="mail" title="Choose a new password" subtitle="Enter the code we emailed you. It works for 15 minutes." />
         <ErrorBanner error={error} />
         <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
         <Field

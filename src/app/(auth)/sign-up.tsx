@@ -45,7 +45,7 @@ export default function SignUp() {
   return (
     <Screen>
       <Stack gap={space.lg}>
-        <AuthHeader title="Create your account" subtitle="Track, plan and understand your money, personal and business kept apart." />
+        <AuthHeader illustration="welcome" title="Create your account" subtitle="Track, plan and understand your money, personal and business kept apart." />
         <ErrorBanner error={error} />
         <Field label="Full name" value={fullName} onChangeText={setFullName} autoComplete="name" textContentType="name" placeholder="Ada Obi" error={nameError ?? fieldError('fullName')} />
         <Field

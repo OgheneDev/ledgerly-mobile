@@ -130,7 +130,7 @@ export default function Transactions() {
           ) : query.isError ? (
             <ErrorState error={query.error} onRetry={() => query.refetch()} />
           ) : (
-            <Empty
+            <Empty illustration={filtered ? 'search' : 'receipt'}
               title={filtered ? 'No matches' : 'No transactions yet'}
               body={filtered ? 'Try a different search or filter.' : 'Income, expenses and transfers you record will show here.'}
               action={!filtered && canEdit ? 'Add transaction' : undefined}

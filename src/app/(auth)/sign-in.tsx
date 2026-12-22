@@ -43,7 +43,7 @@ export default function SignIn() {
   return (
     <Screen safeTop>
       <Stack gap={space.lg} style={{ paddingTop: space.xxl }}>
-        <AuthHeader title="Welcome back" subtitle="Sign in to see where your money stands." />
+        <AuthHeader illustration="welcome" title="Welcome back" subtitle="Sign in to see where your money stands." />
         <ErrorBanner error={error} />
         <Field
           label="Email"

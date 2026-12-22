@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { CalendarClock, HandCoins, PiggyBank } from 'lucide-react-native';
+import { CalendarClock } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { obligationKindLabel, occurrenceLabel, occurrenceTone, paymentLabel, paymentTone, frequencyLabel } from '../../../components/labels';
@@ -76,7 +76,7 @@ function Budgets() {
     <Stack gap={space.sm}>
       {budgets.data.length === 0 ? (
         <Card>
-          <Empty title="No budgets yet" body="Set a spending limit for the week, the month or a custom period, overall and by category." />
+          <Empty illustration="budget" title="No budgets yet" body="Set a spending limit for the week, the month or a custom period, overall and by category." />
         </Card>
       ) : (
         budgets.data.map((b) => {
@@ -124,7 +124,6 @@ function Budgets() {
 }
 
 function Goals() {
-  const c = useColors();
   const router = useRouter();
   const { workspace } = useWorkspace();
   const goals = useGoals(workspace?.id ?? '');
@@ -135,7 +134,7 @@ function Goals() {
     <Stack gap={space.sm}>
       {goals.data.length === 0 ? (
         <Card>
-          <Empty title="No savings goals yet" body="Name what you're saving for, set a target and track every contribution." icon={<PiggyBank size={28} color={c.primary} />} />
+          <Empty illustration="jar" title="No savings goals yet" body="Name what you're saving for, set a target and track every contribution." />
         </Card>
       ) : (
         goals.data.map((g) => (
@@ -190,10 +189,9 @@ function Bills() {
     <Stack gap={space.sm}>
       {active.length === 0 ? (
         <Card>
-          <Empty
+          <Empty illustration="calendar"
             title="No bills or debts"
             body="Add rent, subscriptions, utilities and loans. Recording a bill doesn't touch your balance; paying it does."
-            icon={<CalendarClock size={28} color={c.primary} />}
           />
         </Card>
       ) : (
@@ -270,10 +268,9 @@ function Income() {
       </Card>
       {shown.length === 0 ? (
         <Card>
-          <Empty
+          <Empty illustration="inbox"
             title="Nothing expected"
             body="Track invoices and payments you're waiting for, then mark them received when the money lands."
-            icon={<HandCoins size={28} color={c.primary} />}
           />
         </Card>
       ) : (

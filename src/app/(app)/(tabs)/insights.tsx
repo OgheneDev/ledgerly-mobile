@@ -114,7 +114,7 @@ export default function Insights() {
             <CategoryBars rows={breakdown.data.categories} />
           </Stack>
         ) : (
-          <Empty title={kind === 'expense' ? 'No spending in this period' : 'No income in this period'} />
+          <Empty illustration="chart" title={kind === 'expense' ? 'No spending in this period' : 'No income in this period'} />
         )}
       </Card>
 

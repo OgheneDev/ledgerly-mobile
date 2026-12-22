@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useAccountForm } from '../../components/account-form';
 import { LogoMark } from '../../components/brand';
+import { Illustration } from '../../components/illustrations';
 import { Button, Card, ErrorBanner, Field, Row, Screen, Stack, ToggleRow, Txt } from '../../components/ui';
 import { api } from '../../lib/api';
 import { todayIn } from '../../lib/dates';
@@ -102,6 +103,9 @@ export default function Onboarding() {
         <Steps current={step === 'account' ? 0 : 1} />
         {step === 'account' ? (
           <>
+            <View style={{ alignItems: 'center' }}>
+              <Illustration name="wallet" width={184} />
+            </View>
             <View style={{ gap: 6 }}>
               <Txt variant="title">{firstName ? `Welcome, ${firstName}` : 'Welcome'}</Txt>
               <Txt muted>Start with an account you use every day. You can add the rest later.</Txt>
@@ -111,6 +115,9 @@ export default function Onboarding() {
           </>
         ) : (
           <>
+            <View style={{ alignItems: 'center' }}>
+              <Illustration name="ready" width={184} />
+            </View>
             <View style={{ gap: 6 }}>
               <Txt variant="title">Do you also run a business?</Txt>
               <Txt muted>
