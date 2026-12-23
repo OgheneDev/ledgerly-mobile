@@ -67,7 +67,7 @@ export default function Overview() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen safeTop refreshing={dashboard.isRefetching} onRefresh={() => dashboard.refetch()}>
+      <Screen safeTop onRefresh={() => Promise.all([dashboard.refetch(), spending.refetch()])}>
         <WorkspaceHeader />
 
         {/* Financial position: the yellow hero card, with the icon's ledger lines as decoration */}

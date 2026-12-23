@@ -2,6 +2,7 @@ import { Stack as RouterStack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { paymentLabel, paymentTone } from '../../../components/labels';
+import { DetailSkeleton } from '../../../components/skeletons';
 import {
   Badge,
   Button,
@@ -12,7 +13,6 @@ import {
   Empty,
   ErrorBanner,
   ErrorState,
-  Loading,
   Money,
   MoneyField,
   Screen,
@@ -46,7 +46,7 @@ export default function ExpectedPaymentDetail() {
   const accountOptions = useMemo(() => (accounts.data?.accounts ?? []).map((a) => ({ value: a.id, label: a.name })), [accounts.data]);
   const categoryOptions = useMemo(() => (categories.data ?? []).map((x) => ({ value: x.id, label: x.name })), [categories.data]);
 
-  if (list.isPending) return <Loading />;
+  if (list.isPending) return <DetailSkeleton />;
   if (list.isError) return <ErrorState error={list.error} onRetry={() => list.refetch()} />;
   if (!payment) return <Empty illustration="search" title="Payment not found" />;
 
@@ -77,7 +77,7 @@ export default function ExpectedPaymentDetail() {
   }
 
   return (
-    <Screen refreshing={list.isRefetching} onRefresh={() => list.refetch()}>
+    <Screen onRefresh={() => list.refetch()}>
       <RouterStack.Screen options={{ title: payment.sourceName ?? 'Expected payment' }} />
       <Stack gap={space.lg}>
         <Card>

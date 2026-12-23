@@ -4,7 +4,8 @@ import { Square, SquareCheck } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Badge, Button, Card, Chip, ErrorBanner, ErrorState, Loading, Row, SelectField, Sheet, Stack, Txt } from '../../../components/ui';
+import { DetailSkeleton } from '../../../components/skeletons';
+import { Badge, Button, Card, Chip, ErrorBanner, ErrorState, Row, SelectField, Sheet, Stack, Txt } from '../../../components/ui';
 import { api } from '../../../lib/api';
 import { formatDate } from '../../../lib/dates';
 import { formatNaira, toBig } from '../../../lib/money';
@@ -53,7 +54,7 @@ export default function ReviewImport() {
     return { inKobo, outKobo };
   }, [batch.data]);
 
-  if (batch.isPending) return <Loading />;
+  if (batch.isPending) return <DetailSkeleton rows={0} list={6} />;
   if (batch.isError) return <ErrorState error={batch.error} onRetry={() => batch.refetch()} />;
   const b = batch.data;
   const reviewing = b.status === 'review' && canEdit;

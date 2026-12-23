@@ -1,5 +1,5 @@
 import { Check, ChevronDown, ChevronRight, CircleExclamationPoint, Search, X } from 'lucide-react-native';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Animated,
@@ -112,17 +112,31 @@ export function Money({
 
 // ---------- Layout ----------
 
+/**
+ * Pull-to-refresh state. The spinner shows only for a pull, until `refetch` settles; refreshes
+ * the app starts itself (coming back to a screen, after a save) stay quiet.
+ */
+export function usePullRefresh(refetch?: () => Promise<unknown>) {
+  const [refreshing, setRefreshing] = useState(false);
+  const onRefresh = useCallback(() => {
+    if (!refetch) return;
+    setRefreshing(true);
+    const done = () => setRefreshing(false);
+    refetch().then(done, done);
+  }, [refetch]);
+  return { refreshing, onRefresh };
+}
+
 export function Screen({
   children,
-  refreshing,
   onRefresh,
   safeTop,
   padded = true,
   footer,
 }: {
   children: ReactNode;
-  refreshing?: boolean;
-  onRefresh?: () => void;
+  /** Turns on pull-to-refresh; the spinner shows until the promise settles. */
+  onRefresh?: () => Promise<unknown>;
   /** For screens without a navigation header. */
   safeTop?: boolean;
   padded?: boolean;
@@ -130,6 +144,7 @@ export function Screen({
 }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(onRefresh);
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -146,7 +161,7 @@ export function Screen({
         ]}
         refreshControl={
           onRefresh ? (
-            <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={c.primary} colors={[c.primary]} />
+            <RefreshControl {...pull} tintColor={c.primary} colors={[c.primary]} />
           ) : undefined
         }
       >
@@ -1065,16 +1080,16 @@ export function Skeleton({ width = '100%', height = 14, round = 7, style }: { wi
     loop.start();
     return () => loop.stop();
   }, [reduced, pulse]);
-  return <Animated.View style={[{ width, height, borderRadius: round, backgroundColor: c.surfaceMuted, opacity: pulse }, style]} />;
+  return <Animated.View style={[{ width, height, borderRadius: round, backgroundColor: c.border, opacity: pulse }, style]} />;
 }
 
 /** Rows of placeholder list items, for lists that are loading. */
-export function SkeletonList({ rows = 5 }: { rows?: number }) {
+export function SkeletonList({ rows = 5, icon = true }: { rows?: number; icon?: boolean }) {
   return (
     <View accessibilityLabel="Loading" accessibilityRole="progressbar">
       {Array.from({ length: rows }, (_, i) => (
         <Row key={i} gap={space.md} style={{ paddingVertical: space.md, paddingHorizontal: space.lg }}>
-          <Skeleton width={38} height={38} round={13} />
+          {icon ? <Skeleton width={38} height={38} round={13} /> : null}
           <View style={{ flex: 1, gap: 6 }}>
             <Skeleton width="60%" height={13} />
             <Skeleton width="35%" height={11} />
@@ -1082,16 +1097,6 @@ export function SkeletonList({ rows = 5 }: { rows?: number }) {
           <Skeleton width={64} height={13} />
         </Row>
       ))}
-    </View>
-  );
-}
-
-export function Loading({ label }: { label?: string }) {
-  const c = useColors();
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xxl, gap: space.md, backgroundColor: c.background }}>
-      <ActivityIndicator color={c.primary} />
-      {label ? <Txt muted>{label}</Txt> : null}
     </View>
   );
 }

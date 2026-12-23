@@ -1,8 +1,9 @@
 import { Stack as RouterStack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { accountTypeLabel, accountTypeOptions, AccountIcon } from '../../../components/labels';
 import { TransactionRow } from '../../../components/transaction-row';
+import { DetailSkeleton } from '../../../components/skeletons';
 import {
   Badge,
   Button,
@@ -14,7 +15,6 @@ import {
   ErrorState,
   Field,
   ListItem,
-  Loading,
   Money,
   MoneyField,
   Row,
@@ -22,6 +22,7 @@ import {
   SectionHeader,
   SelectField,
   Sheet,
+  SkeletonList,
   Stack,
   Txt,
 } from '../../../components/ui';
@@ -29,11 +30,10 @@ import { formatDate } from '../../../lib/dates';
 import { maskNaira, parseSignedNaira, toInput } from '../../../lib/money';
 import { useAccount, useAccounts, useReconciliations, useTransactions, useWrite, wsPath } from '../../../lib/queries';
 import type { AccountType } from '../../../lib/types';
-import { space, useColors } from '../../../lib/theme';
+import { space } from '../../../lib/theme';
 import { useWorkspace } from '../../../lib/workspace';
 
 export default function AccountDetail() {
-  const c = useColors();
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const { workspace, canEdit } = useWorkspace();
   const workspaceId = workspace?.id ?? '';
@@ -47,7 +47,7 @@ export default function AccountDetail() {
 
   const items = useMemo(() => history.data?.pages.flatMap((p) => p.items) ?? [], [history.data]);
 
-  if (account.isPending) return <Loading />;
+  if (account.isPending) return <DetailSkeleton buttons={2} list={4} />;
   if (account.isError) return <ErrorState error={account.error} onRetry={() => account.refetch()} />;
   const a = account.data;
   const archived = a.status === 'archived';
@@ -74,7 +74,7 @@ export default function AccountDetail() {
   }
 
   return (
-    <Screen refreshing={account.isRefetching} onRefresh={() => Promise.all([account.refetch(), history.refetch()])}>
+    <Screen onRefresh={() => Promise.all([account.refetch(), history.refetch()])}>
       <RouterStack.Screen options={{ title: a.name }} />
       <Stack gap={space.lg}>
         <Card>
@@ -152,7 +152,7 @@ export default function AccountDetail() {
         <SectionHeader title="Transactions" />
         <Card padded={false}>
           {history.isPending ? (
-            <ActivityIndicator color={c.primary} style={{ margin: space.lg }} />
+            <SkeletonList rows={4} />
           ) : items.length ? (
             items.map((t, i) => (
               <View key={t.id}>

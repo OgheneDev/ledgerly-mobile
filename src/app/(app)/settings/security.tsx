@@ -1,7 +1,7 @@
 import { Smartphone } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, TextInput, View } from 'react-native';
-import { Badge, Button, Card, Divider, ErrorBanner, Field, IconBadge, ListItem, Screen, SectionHeader, Sheet, Stack, Txt } from '../../../components/ui';
+import { Badge, Button, Card, Divider, ErrorBanner, Field, IconBadge, ListItem, Screen, SectionHeader, Sheet, SkeletonList, Stack, Txt } from '../../../components/ui';
 import { api } from '../../../lib/api';
 import { formatTimestamp } from '../../../lib/dates';
 import { useMe, useSessions, useWrite } from '../../../lib/queries';
@@ -90,6 +90,7 @@ export default function Security() {
 
         <SectionHeader title="Signed-in devices" action={(sessions.data?.length ?? 0) > 1 ? 'Sign out others' : undefined} onAction={revokeOthers} />
         <Card padded={false}>
+          {sessions.isPending ? <SkeletonList rows={2} /> : null}
           {(sessions.data ?? []).map((s, i) => (
             <View key={s.id}>
               {i > 0 ? <Divider inset={66} /> : null}

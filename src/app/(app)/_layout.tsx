@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
-import { ErrorState, Loading } from '../../components/ui';
+import { LaunchScreen, ServerWakeBanner } from '../../components/server-wake';
+import { ErrorState } from '../../components/ui';
 import { PushNotifications } from '../../lib/push';
 import { useMe } from '../../lib/queries';
 import { font, useColors } from '../../lib/theme';
@@ -18,10 +19,13 @@ export default function AppLayout() {
 function AppStack() {
   const c = useColors();
   const me = useMe();
-  const { loading, workspace } = useWorkspace();
+  const { loading, workspace, error, retry } = useWorkspace();
 
-  if (me.isPending || loading) return <Loading />;
-  if (me.isError) return <ErrorState error={me.error} onRetry={() => me.refetch()} />;
+  if (me.isPending || loading) return <LaunchScreen />;
+  // Only when there is no profile at all: a failed refresh keeps the one we have.
+  if (!me.data) return <ErrorState error={me.error} onRetry={() => me.refetch()} />;
+  // Without this, a failed request looks like having no workspace, which means onboarding.
+  if (error) return <ErrorState error={error} onRetry={retry} />;
 
   const state = me.data.preferences?.onboardingState ?? {};
   const onboarded = !!state.accounts && !!workspace;
@@ -79,6 +83,7 @@ function AppStack() {
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
+      <ServerWakeBanner />
       {/* After onboarding: a tapped push opens screens that only exist from then on. */}
       {onboarded ? <PushNotifications /> : null}
     </>

@@ -4,7 +4,8 @@ import { Square, SquareCheck } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Alert, FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Badge, Button, Card, ErrorBanner, ErrorState, Loading, Money, Row, Stack, Txt } from '../../../components/ui';
+import { DetailSkeleton } from '../../../components/skeletons';
+import { Badge, Button, Card, ErrorBanner, ErrorState, Money, Row, Stack, Txt } from '../../../components/ui';
 import { api } from '../../../lib/api';
 import { formatDate, formatShortDate } from '../../../lib/dates';
 import { formatNaira, toBig } from '../../../lib/money';
@@ -29,7 +30,7 @@ export default function ReconcileScreen() {
   // Toggles are sent in order, each with the full set, so fast taps can't race.
   const queue = useRef(Promise.resolve());
 
-  if (session.isPending) return <Loading />;
+  if (session.isPending) return <DetailSkeleton rows={0} list={6} />;
   if (session.isError) return <ErrorState error={session.error} onRetry={() => session.refetch()} />;
   const s = session.data;
   const open = s.status === 'open' && canEdit;

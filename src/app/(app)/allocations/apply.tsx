@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { AllocationLines, buildLines, newLine, type AllocationLine } from '../../../components/allocation-lines';
-import { Button, Card, ErrorBanner, ErrorState, Loading, Money, Screen, SectionHeader, Segmented, Stack, Txt } from '../../../components/ui';
+import { DetailSkeleton } from '../../../components/skeletons';
+import { Button, Card, ErrorBanner, ErrorState, Money, Screen, SectionHeader, Segmented, Stack, Txt } from '../../../components/ui';
 import { formatDate } from '../../../lib/dates';
 import { formatNaira, toInput } from '../../../lib/money';
 import { useAllocationTemplates, useTransaction, useWrite, wsPath } from '../../../lib/queries';
@@ -22,7 +23,7 @@ export default function ApplyAllocation() {
   const [lines, setLines] = useState<AllocationLine[]>([newLine('fixed')]);
   const [touched, setTouched] = useState(false);
 
-  if (income.isPending || templates.isPending) return <Loading />;
+  if (income.isPending || templates.isPending) return <DetailSkeleton rows={0} list={3} />;
   if (income.isError) return <ErrorState error={income.error} onRetry={() => income.refetch()} />;
   const t = income.data;
   const built = buildLines(lines, false);

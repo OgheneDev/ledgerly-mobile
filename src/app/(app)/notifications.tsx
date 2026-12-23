@@ -1,7 +1,7 @@
 import { Bell, CalendarClock, HandCoins, PiggyBank, Repeat, Target } from 'lucide-react-native';
 import { useMemo } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
-import { Button, Divider, Empty, ErrorState, IconBadge, Txt } from '../../components/ui';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
+import { Button, Divider, Empty, ErrorState, IconBadge, SkeletonList, Txt, usePullRefresh } from '../../components/ui';
 import { api } from '../../lib/api';
 import { formatTimestamp } from '../../lib/dates';
 import { openNotificationTarget } from '../../lib/notification-route';
@@ -15,6 +15,7 @@ export default function Notifications() {
   const { workspaces, select } = useWorkspace();
   const query = useNotifications();
   const write = useWrite();
+  const pull = usePullRefresh(query.refetch);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const unread = query.data?.pages[0]?.unreadCount ?? 0;
 
@@ -88,15 +89,16 @@ export default function Notifications() {
       )}
       ListEmptyComponent={
         query.isPending ? (
-          <ActivityIndicator color={c.primary} style={{ margin: space.xl }} />
+          <SkeletonList rows={7} />
         ) : (
           <Empty illustration="bell" title="You're all caught up" body="Budget alerts, bill reminders and goal milestones will show here." />
         )
       }
+      ListFooterComponent={query.isFetchingNextPage ? <SkeletonList rows={2} /> : undefined}
       onEndReached={() => {
         if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
       }}
-      refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={c.primary} />}
+      refreshControl={<RefreshControl {...pull} tintColor={c.primary} colors={[c.primary]} />}
     />
   );
 }

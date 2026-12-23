@@ -1,6 +1,7 @@
 import { Stack as RouterStack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
+import { DetailSkeleton } from '../../../components/skeletons';
 import {
   Badge,
   Button,
@@ -13,7 +14,6 @@ import {
   ErrorState,
   Field,
   ListItem,
-  Loading,
   Money,
   MoneyField,
   ProgressBar,
@@ -23,6 +23,7 @@ import {
   Segmented,
   SelectField,
   Sheet,
+  SkeletonList,
   Stack,
   Txt,
 } from '../../../components/ui';
@@ -44,7 +45,7 @@ export default function GoalDetail() {
   const write = useWrite();
   const [adding, setAdding] = useState<null | 'contribution' | 'withdrawal'>(null);
 
-  if (goal.isPending) return <Loading />;
+  if (goal.isPending) return <DetailSkeleton progress buttons={2} list={3} />;
   if (goal.isError) return <ErrorState error={goal.error} onRetry={() => goal.refetch()} />;
   const g = goal.data;
   const linked = accounts.data?.accounts.find((a) => a.id === g.accountId);
@@ -57,7 +58,7 @@ export default function GoalDetail() {
   }
 
   return (
-    <Screen refreshing={goal.isRefetching} onRefresh={() => Promise.all([goal.refetch(), history.refetch()])}>
+    <Screen onRefresh={() => Promise.all([goal.refetch(), history.refetch()])}>
       <RouterStack.Screen options={{ title: g.name }} />
       <Stack gap={space.lg}>
         <Card>
@@ -124,7 +125,9 @@ export default function GoalDetail() {
 
         <SectionHeader title="History" />
         <Card padded={false}>
-          {history.data?.length ? (
+          {history.isPending ? (
+            <SkeletonList rows={3} icon={false} />
+          ) : history.data?.length ? (
             history.data.map((h, i) => (
               <View key={h.id}>
                 {i > 0 ? <Divider /> : null}

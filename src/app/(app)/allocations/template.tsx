@@ -2,7 +2,8 @@ import { Stack as RouterStack, useLocalSearchParams, useRouter } from 'expo-rout
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { AllocationLines, buildLines, lineFromTemplateItem, newLine, type AllocationLine } from '../../../components/allocation-lines';
-import { Button, ErrorBanner, Field, Loading, Screen, Stack, Txt } from '../../../components/ui';
+import { FormSkeleton } from '../../../components/skeletons';
+import { Button, ErrorBanner, Field, Screen, Stack, Txt } from '../../../components/ui';
 import { useAllocationTemplates, useWrite, wsPath } from '../../../lib/queries';
 import { space, useColors } from '../../../lib/theme';
 import { useWorkspace } from '../../../lib/workspace';
@@ -29,7 +30,7 @@ export default function TemplateEditor() {
     setLoaded(true);
   }
 
-  if (id && !loaded) return <Loading />;
+  if (id && !loaded) return <FormSkeleton />;
   const built = buildLines(lines, true);
 
   async function save() {

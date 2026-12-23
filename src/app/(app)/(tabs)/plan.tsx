@@ -3,6 +3,7 @@ import { CalendarClock } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { obligationKindLabel, occurrenceLabel, occurrenceTone, paymentLabel, paymentTone, frequencyLabel } from '../../../components/labels';
+import { BudgetsSkeleton, GoalsSkeleton, IncomeSkeleton, ListCardSkeleton } from '../../../components/skeletons';
 import { WorkspaceHeader } from '../../../components/workspace-header';
 import {
   Badge,
@@ -73,7 +74,7 @@ function Budgets() {
   const router = useRouter();
   const { workspace } = useWorkspace();
   const budgets = useBudgets(workspace?.id ?? '');
-  if (budgets.isPending) return <Txt muted>Loading…</Txt>;
+  if (budgets.isPending) return <BudgetsSkeleton />;
   if (budgets.isError) return <ErrorState error={budgets.error} onRetry={() => budgets.refetch()} />;
 
   return (
@@ -132,7 +133,7 @@ function Goals() {
   const router = useRouter();
   const { workspace } = useWorkspace();
   const goals = useGoals(workspace?.id ?? '');
-  if (goals.isPending) return <Txt muted>Loading…</Txt>;
+  if (goals.isPending) return <GoalsSkeleton />;
   if (goals.isError) return <ErrorState error={goals.error} onRetry={() => goals.refetch()} />;
 
   return (
@@ -182,7 +183,7 @@ function Bills() {
   const { workspace } = useWorkspace();
   const today = todayIn(workspace?.timezone);
   const obligations = useObligations(workspace?.id ?? '');
-  if (obligations.isPending) return <Txt muted>Loading…</Txt>;
+  if (obligations.isPending) return <ListCardSkeleton />;
   if (obligations.isError) return <ErrorState error={obligations.error} onRetry={() => obligations.refetch()} />;
   const active = obligations.data.filter((o) => !o.cancelledAt);
   const cancelled = obligations.data.filter((o) => o.cancelledAt);
@@ -243,7 +244,7 @@ function Income() {
   const today = todayIn(workspace?.timezone);
   const expected = useExpectedPayments(workspace?.id ?? '');
   const [showSettled, setShowSettled] = useState(false);
-  if (expected.isPending) return <Txt muted>Loading…</Txt>;
+  if (expected.isPending) return <IncomeSkeleton />;
   if (expected.isError) return <ErrorState error={expected.error} onRetry={() => expected.refetch()} />;
   const open = expected.data.items.filter((p) => p.status !== 'received' && p.status !== 'cancelled');
   const settled = expected.data.items.filter((p) => p.status === 'received' || p.status === 'cancelled');

@@ -2,7 +2,8 @@ import { Stack as RouterStack, useLocalSearchParams, useRouter } from 'expo-rout
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { direction, kindLabel, systemCodeLabel, TransactionIcon } from '../../../components/labels';
-import { Badge, Button, Card, DetailRow, Divider, ErrorBanner, ErrorState, Field, Loading, Row, Screen, SectionHeader, Sheet, Stack, Txt } from '../../../components/ui';
+import { DetailSkeleton } from '../../../components/skeletons';
+import { Badge, Button, Card, DetailRow, Divider, ErrorBanner, ErrorState, Field, Row, Screen, SectionHeader, Sheet, Stack, Txt } from '../../../components/ui';
 import { formatDate, formatTimestamp } from '../../../lib/dates';
 import { formatNaira } from '../../../lib/money';
 import { useAccounts, useAllocations, useTransaction, useWrite, wsPath } from '../../../lib/queries';
@@ -29,7 +30,7 @@ export default function TransactionDetailScreen() {
   const [voiding, setVoiding] = useState(false);
   const [reason, setReason] = useState('');
 
-  if (t.isPending) return <Loading />;
+  if (t.isPending) return <DetailSkeleton hero="center" />;
   if (t.isError) return <ErrorState error={t.error} onRetry={() => t.refetch()} />;
   const tx = t.data;
   const d = direction(tx);
@@ -56,7 +57,7 @@ export default function TransactionDetailScreen() {
   }
 
   return (
-    <Screen refreshing={t.isRefetching} onRefresh={() => t.refetch()}>
+    <Screen onRefresh={() => t.refetch()}>
       <RouterStack.Screen options={{ title: kindLabel[tx.kind] }} />
       <Stack gap={space.lg}>
         <View style={{ alignItems: 'center', gap: space.sm, paddingVertical: space.md }}>

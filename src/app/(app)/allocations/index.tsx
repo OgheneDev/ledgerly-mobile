@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Card, Divider, Empty, ErrorState, ListItem, Loading, Money, ProgressBar, Screen, SectionHeader, Stack, Txt } from '../../../components/ui';
+import { DetailSkeleton } from '../../../components/skeletons';
+import { Badge, Button, Card, Divider, Empty, ErrorState, ListItem, Money, ProgressBar, Screen, SectionHeader, Stack, Txt } from '../../../components/ui';
 import { formatDate } from '../../../lib/dates';
 import { formatNaira, ratio, toBig, toInput } from '../../../lib/money';
 import { useAllocations, useAllocationTemplates, useTransactions } from '../../../lib/queries';
@@ -21,18 +22,13 @@ export default function Allocations() {
     return (income.data?.pages[0]?.items ?? []).filter((t) => !planned.has(t.id)).slice(0, 5);
   }, [allocations.data, income.data]);
 
-  if (templates.isPending || allocations.isPending) return <Loading />;
+  if (templates.isPending || allocations.isPending) return <DetailSkeleton progress rows={0} list={3} />;
   if (templates.isError) return <ErrorState error={templates.error} onRetry={() => templates.refetch()} />;
   if (allocations.isError) return <ErrorState error={allocations.error} onRetry={() => allocations.refetch()} />;
 
   return (
     <Screen
-      refreshing={allocations.isRefetching}
-      onRefresh={() => {
-        void templates.refetch();
-        void allocations.refetch();
-        void income.refetch();
-      }}
+      onRefresh={() => Promise.all([templates.refetch(), allocations.refetch(), income.refetch()])}
     >
       <Stack gap={space.md}>
         <Txt muted>

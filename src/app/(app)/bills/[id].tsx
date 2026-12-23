@@ -2,6 +2,7 @@ import { Stack as RouterStack, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { frequencyLabel, obligationKindLabel, occurrenceLabel, occurrenceTone } from '../../../components/labels';
+import { DetailSkeleton } from '../../../components/skeletons';
 import {
   Badge,
   Button,
@@ -12,7 +13,6 @@ import {
   ErrorBanner,
   ErrorState,
   ListItem,
-  Loading,
   Money,
   MoneyField,
   Screen,
@@ -39,7 +39,7 @@ export default function BillDetail() {
   const [paying, setPaying] = useState<Occurrence | null>(null);
   const [showAll, setShowAll] = useState(false);
 
-  if (obligation.isPending) return <Loading />;
+  if (obligation.isPending) return <DetailSkeleton rows={4} list={3} />;
   if (obligation.isError) return <ErrorState error={obligation.error} onRetry={() => obligation.refetch()} />;
   const o = obligation.data;
   const occurrences = [...o.occurrences].sort((a, b) => a.dueOn.localeCompare(b.dueOn));
@@ -67,7 +67,7 @@ export default function BillDetail() {
   }
 
   return (
-    <Screen refreshing={obligation.isRefetching} onRefresh={() => obligation.refetch()}>
+    <Screen onRefresh={() => obligation.refetch()}>
       <RouterStack.Screen options={{ title: o.name }} />
       <Stack gap={space.lg}>
         <Card>

@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { useState } from 'react';
 import { CategoryBars, DonutChart, IncomeExpenseChart, NetTrendChart } from '../../../components/charts';
 import { useSwatch } from '../../../components/labels';
+import { BarsSkeleton, BreakdownSkeleton, RowsSkeleton, SummarySkeleton } from '../../../components/skeletons';
 import { WorkspaceHeader } from '../../../components/workspace-header';
 import { Card, Chip, DetailRow, Divider, Empty, ErrorState, Money, Row, Screen, SectionHeader, Segmented, Skeleton, Stack, Txt } from '../../../components/ui';
 import type { CategoryColor } from '../../../lib/category-style';
@@ -43,7 +44,6 @@ export default function Insights() {
   const flow = useIncomeExpense(workspaceId, r.from, r.to, 'month');
   const breakdown = useBreakdown(workspaceId, r.from, r.to, kind);
   const worth = useNetWorth(workspaceId);
-  const refreshing = flow.isRefetching || breakdown.isRefetching || worth.isRefetching;
 
   const savingsRate = flow.data && toBig(flow.data.incomeKobo) > 0n
     ? Number((toBig(flow.data.netKobo) * 100n) / toBig(flow.data.incomeKobo))
@@ -52,12 +52,7 @@ export default function Insights() {
   return (
     <Screen
       safeTop
-      refreshing={refreshing}
-      onRefresh={() => {
-        void flow.refetch();
-        void breakdown.refetch();
-        void worth.refetch();
-      }}
+      onRefresh={() => Promise.all([flow.refetch(), breakdown.refetch(), worth.refetch()])}
     >
       <WorkspaceHeader title="Insights" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -space.lg }}>
@@ -82,12 +77,17 @@ export default function Insights() {
             <StatTile label="Left over" value={flow.data?.netKobo} color="sun" icon={Scale} sign />
             <StatTile
               label="Kept"
-              text={savingsRate === null ? '–' : `${savingsRate}%`}
+              text={flow.isPending ? undefined : savingsRate === null ? '–' : `${savingsRate}%`}
               color="sky"
               icon={PiggyBank}
-              caption={savingsRate === null ? 'No income yet' : savingsRate >= 0 ? 'of what came in' : 'more spent than earned'}
+              caption={flow.isPending ? 'of what came in' : savingsRate === null ? 'No income yet' : savingsRate >= 0 ? 'of what came in' : 'more spent than earned'}
             />
           </View>
+          {flow.isPending && range !== 'month' && range !== 'last' ? (
+            <Card style={{ marginTop: space.md }}>
+              <BarsSkeleton />
+            </Card>
+          ) : null}
           {flow.data && flow.data.periods.length > 1 ? (
             <>
               <Card style={{ marginTop: space.md }}>
@@ -114,7 +114,9 @@ export default function Insights() {
       <Card style={{ marginTop: space.md }}>
         {breakdown.isError ? (
           <ErrorState error={breakdown.error} onRetry={() => breakdown.refetch()} />
-        ) : breakdown.data && breakdown.data.categories.length ? (
+        ) : breakdown.isPending ? (
+          <BreakdownSkeleton />
+        ) : breakdown.data.categories.length ? (
           <Stack gap={space.lg}>
             <DonutChart rows={breakdown.data.categories} totalKobo={breakdown.data.totalKobo} label={kind === 'expense' ? 'Spent' : 'Received'} />
             <Divider />
@@ -128,23 +130,28 @@ export default function Insights() {
       <SectionHeader title="Net worth" />
       {worth.isError ? (
         <ErrorState error={worth.error} onRetry={() => worth.refetch()} />
+      ) : worth.isPending ? (
+        <Stack gap={space.md}>
+          <SummarySkeleton />
+          <RowsSkeleton />
+        </Stack>
       ) : (
         <Card>
-          <Money value={worth.data?.netWorthKobo ?? '0'} variant="title" tone="auto" />
+          <Money value={worth.data.netWorthKobo} variant="title" tone="auto" />
           <Txt variant="caption" faint>
-            As of {formatDate(worth.data?.date ?? today)}
+            As of {formatDate(worth.data.date)}
           </Txt>
           <View style={{ marginTop: space.md }}>
             <DetailRow label="Money in accounts">
-              <Money value={worth.data?.assetsKobo} />
+              <Money value={worth.data.assetsKobo} />
             </DetailRow>
             <Divider />
             <DetailRow label="Overdrawn accounts">
-              <Money value={worth.data?.overdrawnKobo} />
+              <Money value={worth.data.overdrawnKobo} />
             </DetailRow>
             <Divider />
             <DetailRow label="Debts still owed">
-              <Money value={worth.data?.debtsKobo} />
+              <Money value={worth.data.debtsKobo} />
             </DetailRow>
           </View>
         </Card>

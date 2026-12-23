@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
 import { Search, X } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Fab } from '../../../components/fab';
 import { TransactionRow } from '../../../components/transaction-row';
+import { ListCardSkeleton } from '../../../components/skeletons';
 import { WorkspaceHeader } from '../../../components/workspace-header';
-import { Chip, Divider, Empty, ErrorState, Field, Row, SkeletonList, Txt } from '../../../components/ui';
+import { Chip, Divider, Empty, ErrorState, Field, Row, SkeletonList, Txt, usePullRefresh } from '../../../components/ui';
 import { useAccounts, useTransactions, type TransactionFilters } from '../../../lib/queries';
 import { radius, space, useColors } from '../../../lib/theme';
 import { useWorkspace, useWorkspaceId } from '../../../lib/workspace';
@@ -48,6 +49,7 @@ export default function Transactions() {
     [kind, status, accountId, search],
   );
   const query = useTransactions(workspaceId, filters);
+  const pull = usePullRefresh(query.refetch);
   const items = useMemo(() => query.data?.pages.flatMap((p) => p.items) ?? [], [query.data]);
   const accountName = (id: string) => accounts.data?.accounts.find((a) => a.id === id)?.name;
   const filtered = !!(kind || status || accountId || search);
@@ -126,7 +128,9 @@ export default function Transactions() {
         )}
         ListEmptyComponent={
           query.isPending ? (
-            <SkeletonList rows={8} />
+            <View style={{ marginHorizontal: space.lg }}>
+              <ListCardSkeleton rows={8} />
+            </View>
           ) : query.isError ? (
             <ErrorState error={query.error} onRetry={() => query.refetch()} />
           ) : (
@@ -140,7 +144,9 @@ export default function Transactions() {
         }
         ListFooterComponent={
           query.isFetchingNextPage ? (
-            <ActivityIndicator color={c.primary} style={{ margin: space.lg }} />
+            <View style={{ marginHorizontal: space.lg }}>
+              <SkeletonList rows={2} />
+            </View>
           ) : query.hasNextPage ? undefined : items.length > 20 ? (
             <Txt variant="caption" faint align="center" style={{ margin: space.lg }}>
               That’s everything.
@@ -152,7 +158,7 @@ export default function Transactions() {
         }}
         onEndReachedThreshold={0.4}
         refreshControl={
-          <RefreshControl refreshing={query.isRefetching && !query.isFetchingNextPage} onRefresh={() => void query.refetch()} tintColor={c.primary} />
+          <RefreshControl {...pull} tintColor={c.primary} colors={[c.primary]} />
         }
       />
       {canEdit ? <Fab onPress={() => router.push('/transaction/new')} /> : null}

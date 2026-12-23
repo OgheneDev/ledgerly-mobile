@@ -3,7 +3,8 @@ import { Repeat } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { frequencyLabel } from '../../../components/labels';
-import { ActionSheet, Badge, Button, Card, Divider, Empty, ErrorBanner, ErrorState, IconBadge, ListItem, Loading, Money, Screen, Stack, Txt } from '../../../components/ui';
+import { ListCardSkeleton } from '../../../components/skeletons';
+import { ActionSheet, Badge, Button, Card, Divider, Empty, ErrorBanner, ErrorState, IconBadge, ListItem, Money, Screen, Stack, Txt } from '../../../components/ui';
 import { formatDate, todayIn } from '../../../lib/dates';
 import { useAccounts, useRecurringRules, useWrite, wsPath } from '../../../lib/queries';
 import type { RecurringRule } from '../../../lib/types';
@@ -23,11 +24,10 @@ export default function RecurringRules() {
   const write = useWrite();
   const [managing, setManaging] = useState<RecurringRule | null>(null);
 
-  if (rules.isPending) return <Loading />;
   if (rules.isError) return <ErrorState error={rules.error} onRetry={() => rules.refetch()} />;
   const name = (id: string | null) => accounts.data?.accounts.find((a) => a.id === id)?.name ?? '—';
-  const active = rules.data.filter((r) => r.status !== 'ended');
-  const ended = rules.data.filter((r) => r.status === 'ended');
+  const active = rules.data?.filter((r) => r.status !== 'ended');
+  const ended = rules.data?.filter((r) => r.status === 'ended') ?? [];
 
   const set = (rule: RecurringRule, body: Record<string, unknown>) =>
     write.mutate({ path: wsPath(workspaceId, `/recurring-rules/${rule.id}`), method: 'PATCH', body });
@@ -75,7 +75,6 @@ export default function RecurringRules() {
 
   return (
     <Screen
-      refreshing={rules.isRefetching}
       onRefresh={() => rules.refetch()}
       footer={canEdit ? <Button title="New recurring transaction" onPress={() => router.push('/recurring/new')} /> : undefined}
     >
@@ -85,7 +84,11 @@ export default function RecurringRules() {
           a rule to automatic to post them straight away.
         </Txt>
         <ErrorBanner error={write.error} />
-        <Card padded={false}>{active.length ? active.map(row) : <Empty illustration="repeat" title="No recurring transactions" />}</Card>
+        {active ? (
+          <Card padded={false}>{active.length ? active.map(row) : <Empty illustration="repeat" title="No recurring transactions" />}</Card>
+        ) : (
+          <ListCardSkeleton />
+        )}
         {ended.length ? (
           <>
             <Txt variant="caption" muted>

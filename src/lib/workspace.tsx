@@ -9,6 +9,9 @@ type WorkspaceValue = {
   workspace: Workspace | null;
   workspaces: Workspace[];
   loading: boolean;
+  /** Set when the workspaces could not be loaded at all; a failed refresh keeps the ones we have. */
+  error: Error | null;
+  retry: () => void;
   canEdit: boolean;
   select: (id: string) => void;
 };
@@ -45,15 +48,20 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     void SecureStore.setItemAsync(KEY, id).catch(() => undefined);
   }, []);
 
+  const error = list.data ? null : list.error;
+  const { refetch } = list;
+
   const value = useMemo<WorkspaceValue>(
     () => ({
       workspace,
       workspaces,
       loading: !restored || list.isPending,
+      error,
+      retry: () => void refetch(),
       canEdit: workspace?.role === 'owner',
       select,
     }),
-    [workspace, workspaces, restored, list.isPending, select],
+    [workspace, workspaces, restored, list.isPending, error, refetch, select],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

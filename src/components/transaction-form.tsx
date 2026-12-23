@@ -196,7 +196,7 @@ export function TransactionForm({ existing }: { existing?: TransactionDetail }) 
           value={accountId}
           options={accountOptions}
           onChange={setAccountId}
-          placeholder={accountOptions.length ? 'Choose an account' : 'Add an account first'}
+          placeholder={accounts.isPending ? 'Loading accounts…' : accountOptions.length ? 'Choose an account' : 'Add an account first'}
           error={touched ? errors.account : undefined}
         />
         {kind === 'transfer' ? (

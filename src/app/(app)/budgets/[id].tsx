@@ -1,6 +1,7 @@
 import { Stack as RouterStack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
+import { DetailSkeleton } from '../../../components/skeletons';
 import {
   Badge,
   Button,
@@ -11,7 +12,6 @@ import {
   ErrorBanner,
   ErrorState,
   Field,
-  Loading,
   Money,
   MoneyField,
   ProgressBar,
@@ -39,7 +39,7 @@ export default function BudgetDetail() {
   const write = useWrite();
   const [editing, setEditing] = useState(false);
 
-  if (budget.isPending) return <Loading />;
+  if (budget.isPending) return <DetailSkeleton progress rows={0} list={4} />;
   if (budget.isError) return <ErrorState error={budget.error} onRetry={() => budget.refetch()} />;
   const b = budget.data;
   const p = b.performance;
@@ -63,7 +63,7 @@ export default function BudgetDetail() {
   }
 
   return (
-    <Screen refreshing={budget.isRefetching} onRefresh={() => budget.refetch()}>
+    <Screen onRefresh={() => budget.refetch()}>
       <RouterStack.Screen options={{ title: b.name }} />
       <Stack gap={space.lg}>
         <ErrorBanner error={write.error} />

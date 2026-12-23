@@ -1,4 +1,5 @@
 import { randomUUID } from 'expo-crypto';
+import { isServerReply, trackRequest } from './server-wake';
 
 /**
  * Set EXPO_PUBLIC_API_URL in .env, for example http://192.168.1.20:4000/api/v1 when testing
@@ -66,6 +67,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
   if (token) headers.Authorization = `Bearer ${token}`;
   if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
 
+  const requestDone = trackRequest();
   let response: Response;
   try {
     response = await fetch(buildUrl(path, options.query), {
@@ -75,9 +77,12 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
       signal: options.signal,
     });
   } catch (error) {
+    requestDone(false);
     if ((error as Error).name === 'AbortError') throw error;
     throw new ApiError(0, 'NETWORK_ERROR', "Can't reach Ledgerly. Check your connection and try again.");
   }
+
+  requestDone(isServerReply(response.status));
 
   if (response.status === 204) return undefined as T;
 

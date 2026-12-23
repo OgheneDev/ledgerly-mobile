@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert, View } from 'react-native';
-import { Badge, Button, Card, Divider, ErrorBanner, ErrorState, Field, ListItem, Loading, Row, Screen, Segmented, Sheet, Stack, ToggleRow, Txt } from '../../components/ui';
+import { ListCardSkeleton } from '../../components/skeletons';
+import { Badge, Button, Card, Divider, ErrorBanner, ErrorState, Field, ListItem, Row, Screen, Segmented, Sheet, Stack, ToggleRow, Txt } from '../../components/ui';
 import { useCategories, useWrite, wsPath } from '../../lib/queries';
 import type { Category, CategoryKind } from '../../lib/types';
 import { space } from '../../lib/theme';
@@ -27,7 +28,7 @@ export default function Categories() {
   }
 
   return (
-    <Screen refreshing={categories.isRefetching} onRefresh={() => categories.refetch()}>
+    <Screen onRefresh={() => categories.refetch()}>
       <Stack gap={space.lg}>
         <Segmented
           value={kind}
@@ -47,7 +48,7 @@ export default function Categories() {
           </Card>
         ) : null}
         {categories.isPending ? (
-          <Loading />
+          <ListCardSkeleton rows={8} icon={false} />
         ) : categories.isError ? (
           <ErrorState error={categories.error} onRetry={() => categories.refetch()} />
         ) : (

@@ -3,7 +3,8 @@ import { ArrowRight, Check } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 import { AllocationLines, buildLines, lineFromTarget, type AllocationLine } from '../../../components/allocation-lines';
-import { Badge, Button, Card, DateField, Divider, ErrorBanner, ErrorState, ListItem, Loading, Money, ProgressBar, Row, Screen, SectionHeader, Sheet, Stack, Txt } from '../../../components/ui';
+import { DetailSkeleton } from '../../../components/skeletons';
+import { Badge, Button, Card, DateField, Divider, ErrorBanner, ErrorState, ListItem, Money, ProgressBar, Row, Screen, SectionHeader, Sheet, Stack, Txt } from '../../../components/ui';
 import { formatDate, todayIn } from '../../../lib/dates';
 import { formatNaira, maskNaira, ratio, toBig, toInput } from '../../../lib/money';
 import { useAccounts, useAllocation, useBudgets, useGoals, useIdempotencyKey, useWrite, wsPath } from '../../../lib/queries';
@@ -35,7 +36,7 @@ export default function AllocationDetail() {
     [accounts.data, goals.data, budgets.data],
   );
 
-  if (allocation.isPending) return <Loading />;
+  if (allocation.isPending) return <DetailSkeleton progress rows={0} list={4} />;
   if (allocation.isError) return <ErrorState error={allocation.error} onRetry={() => allocation.refetch()} />;
   const a = allocation.data;
   const left = toBig(a.unallocatedKobo);
@@ -61,7 +62,7 @@ export default function AllocationDetail() {
   }
 
   return (
-    <Screen refreshing={allocation.isRefetching} onRefresh={() => allocation.refetch()}>
+    <Screen onRefresh={() => allocation.refetch()}>
       <Stack gap={space.lg}>
         <Card onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: a.transactionId } })}>
           <Txt variant="caption" muted>
