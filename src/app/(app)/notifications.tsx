@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router';
 import { Bell, CalendarClock, HandCoins, PiggyBank, Repeat, Target } from 'lucide-react-native';
 import { useMemo } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Button, Divider, Empty, ErrorState, IconBadge, Txt } from '../../components/ui';
 import { api } from '../../lib/api';
 import { formatTimestamp } from '../../lib/dates';
+import { openNotificationTarget } from '../../lib/notification-route';
 import { useNotifications, useWrite } from '../../lib/queries';
 import type { AppNotification } from '../../lib/types';
 import { space, useColors } from '../../lib/theme';
@@ -12,7 +12,6 @@ import { useWorkspace } from '../../lib/workspace';
 
 export default function Notifications() {
   const c = useColors();
-  const router = useRouter();
   const { workspaces, select } = useWorkspace();
   const query = useNotifications();
   const write = useWrite();
@@ -25,13 +24,7 @@ export default function Notifications() {
         .then(() => query.refetch())
         .catch(() => undefined);
     }
-    if (!n.entityId) return;
-    if (n.workspaceId && workspaces.some((w) => w.id === n.workspaceId)) select(n.workspaceId);
-    const id = n.entityId;
-    if (n.type === 'budget_alert') router.push({ pathname: '/budgets/[id]', params: { id } });
-    else if (n.type === 'goal_completed') router.push({ pathname: '/goals/[id]', params: { id } });
-    else if (n.type === 'payment_reminder') router.push({ pathname: '/income/[id]', params: { id } });
-    else if (n.type === 'bill_reminder') router.push({ pathname: '/plan', params: { tab: 'bills' } });
+    openNotificationTarget(n, workspaces, select);
   }
 
   const icon = (type: string) => {

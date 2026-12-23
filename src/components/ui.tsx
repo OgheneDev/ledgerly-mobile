@@ -133,7 +133,8 @@ export function Screen({
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: c.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      // Android too: with edge-to-edge the window no longer resizes for the keyboard.
+      behavior="padding"
     >
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
@@ -504,6 +505,10 @@ export function Field({
 }: TextInputProps & { label?: string; error?: string; hint?: string; prefix?: string; right?: ReactNode }) {
   const c = useColors();
   const [focused, setFocused] = useState(false);
+  // Android spells the new-password hint 'password-new'; 'new-password' there is
+  // treated as invalid and switches autofill off for the field.
+  const autoComplete =
+    Platform.OS === 'android' && props.autoComplete === 'new-password' ? 'password-new' : props.autoComplete;
   return (
     <FieldShell label={label} error={error} hint={hint}>
       <View style={inputStyle(c, focused, error)}>
@@ -516,6 +521,7 @@ export function Field({
           placeholderTextColor={c.textFaint}
           selectionColor={c.primary}
           {...props}
+          autoComplete={autoComplete}
           onFocus={(e) => {
             setFocused(true);
             props.onFocus?.(e);
@@ -814,7 +820,7 @@ export function Sheet({
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={{ flex: 1, backgroundColor: c.overlay }} onPress={onClose} accessibilityLabel="Close" />
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView behavior="padding">
         <SafeAreaView
           edges={['bottom']}
           style={{

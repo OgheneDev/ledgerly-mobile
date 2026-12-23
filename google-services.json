@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "528028103655",
+    "project_id": "ledgerly-c08f0",
+    "storage_bucket": "ledgerly-c08f0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:528028103655:android:3ef5dd047adf5e37ce4342",
+        "android_client_info": {
+          "package_name": "com.emmanueloghene.ledgerly"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAVE2kTYR7VM_i1UgQPiQS3k2gEBfVSKkA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
